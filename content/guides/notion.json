@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "notion",
+  "app": {
+    "name": "Notion (OAuth integration)",
+    "docsUrl": "https://developers.notion.com/guides/authorization/overview"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 1,
+    "label": "Easy self-serve",
+    "rationale": "Tier 1 because Marketplace review is not required to start (approvalWait) and a workspace owner creates the integration in a form."
+  },
+  "headline": "A workspace owner creates an OAuth integration in the Developer portal. No review is needed to start authorizing users. Internal connections use a static token instead of OAuth.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect minutes for the form, plus the time to host a redirect endpoint."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "no",
+      "minDays": null,
+      "maxDays": null,
+      "text": "No review needed to start. Marketplace listing is separate."
+    },
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s1",
+          "quote": "Marketplace submission or review is not required."
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Choose the connection type",
+      "detail": "Use an internal connection token for a team-owned automation. Use an OAuth integration when each user must authorize your app.",
+      "actor": "either",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Use an internal connection for team-owned workspace automations, or an OAuth integration when each user needs to authorize your app."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Create an OAuth integration in the Developer portal",
+      "detail": "Open the Developer portal and create a new OAuth integration.",
+      "actor": "you",
+      "why": "Creation needs a workspace owner signed in.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "You are required to be a workspace owner to create a connection."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Set redirect URI(s) and installation scope",
+      "detail": "Enter your redirect URI(s) under the OAuth configuration section and choose any workspace or specific workspaces. Add the Composio callback if you connect through Composio.",
+      "actor": "you",
+      "why": "Entered in the signed-in Developer portal.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "including your redirect URI(s) under the OAuth configuration section"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Exchange the code for an access token",
+      "detail": "Receive the code on your redirect URI and POST it to the token endpoint.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Make a POST request to create an access token, which exchanges the temporary code for an access token."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Store the refresh token and refresh when needed",
+      "detail": "The token response includes a refresh token used to get new tokens.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "A refresh token used to generate a new access token"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "app-review",
+      "title": "No review needed to start",
+      "detail": "You can start authorization once client credentials and a redirect URI are configured. Marketplace listing is a separate path.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Marketplace submission or review is not required."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "Redirect URI receives the code",
+      "detail": "Users return to the redirect URI you set in the Developer portal. Keep it identical in your auth request.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "The redirect URI is the URI your users will be redirected to after authorizing the OAuth integration."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Each user authorizes and picks pages",
+      "detail": "Only the authorizing user can share pages and databases with the connection, so every user runs the flow.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "After a user authorizes an OAuth integration, only that user is able to interact or share pages and databases with the connection."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Internal connections are not OAuth",
+      "detail": "A static internal connection API token has no OAuth flow, so it cannot connect other users' workspaces.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Internal connections use a static credential called an internal connection API token"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "rate-limit",
+      "title": "Per-connection and per-workspace rate limits",
+      "detail": "Over-limit requests return HTTP 429 with Retry-After.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "The Notion API enforces two rate limits: a per-connection limit and a per-workspace limit."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Refresh tokens are issued",
+      "detail": "Plan for refreshing the access token.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "A refresh token used to generate a new access token"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Implement the code exchange and refresh calls.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "Make a POST request to create an access token, which exchanges the temporary code for an access token."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Handle HTTP 429 with the Retry-After header.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s2",
+              "quote": "A request over this limit returns an HTTP 429 response with a Retry-After header."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Create the integration as a workspace owner.",
+        "reason": "login",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "You are required to be a workspace owner to create a connection."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Have every end user complete the authorization prompt and pick pages.",
+        "reason": "other",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "each prospective user needs to individually follow the auth flow for the connection"
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "Users return to your redirect URI with an error parameter",
+      "action": "Handle the error query parameter, for example access_denied after Cancel, and show a retry prompt.",
+      "link": "https://developers.notion.com/guides/authorization/overview",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "If the user presses Cancel, they will be redirected to the redirect URI with and error query param added."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "HTTP 429 from the API",
+      "action": "Wait for the Retry-After value and retry.",
+      "link": "https://developers.notion.com/reference/request-limits",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "A request over this limit returns an HTTP 429 response with a Retry-After header."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your Notion OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s9",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "title": "Notion Docs: Authorization",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.notion.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "title": "Notion Docs: Request limits",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.notion.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

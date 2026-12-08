@@ -1,0 +1,63 @@
+[
+  {
+    "id": "v-slack-01",
+    "guideSlug": "slack",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://api.slack.com/apps and https://api.slack.com/apps?new_app=1.",
+    "observed": "Both returned HTTP 200 with no redirect. The page is client-rendered, so the HTTP response does not show whether a sign-in screen appeared.",
+    "outcome": "could-not-verify",
+    "note": "Reachability only. Creating the app needs a Slack account and a development workspace."
+  },
+  {
+    "id": "v-slack-02",
+    "guideSlug": "slack",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Create an app from a manifest in a free workspace and install it.",
+    "observed": "Not performed.",
+    "outcome": "could-not-verify",
+    "note": "Needs the owner's personal Slack account and workspace. Left for the owner."
+  },
+  {
+    "id": "v-slack-c1",
+    "guideSlug": "slack",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/approvalWait/value/text",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+    "note": "Re-read: preliminary part up to 10 business days, functional review up to 10 weeks for new submissions, 6 weeks for resubmissions."
+  },
+  {
+    "id": "v-slack-c2",
+    "guideSlug": "slack",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/1/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+    "note": "Found while re-reading: apps on fewer than 10 active workspaces and under 20 monthly active users are not accepted. Added as a blocker."
+  },
+  {
+    "id": "v-slack-c3",
+    "guideSlug": "slack",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/steps/2/detail",
+    "outcome": "corrected",
+    "sourceUrl": "https://docs.slack.dev/authentication/installing-with-oauth/",
+    "before": "Draft hypothesis: Slack apps install in a workspace without review and only the Marketplace listing needs review.",
+    "after": "OAuth lets a user in any Slack workspace install your app and Marketplace review is only for listing, but the redirect_uri must use HTTPS and scopes accumulate per token, which the draft did not mention.",
+    "note": "The hypothesis held; the guide now adds the HTTPS rule and additive scopes."
+  },
+  {
+    "id": "v-slack-c4",
+    "guideSlug": "slack",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/6/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.slack.dev/authentication/using-token-rotation/"
+  }
+]

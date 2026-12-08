@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "meta",
+  "app": {
+    "name": "Meta (Facebook Login and Instagram)",
+    "docsUrl": "https://developers.facebook.com/documentation/development/release"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 3,
+    "label": "Heavily gated",
+    "rationale": "Tier 3 because users without a role on the app only get permissions approved through App Review, and Instagram Advanced Access requires App Review plus Business Verification. The wait is not documented, so the tier is provisional."
+  },
+  "headline": "Quick while only people with a role on the app use it. Anyone else needs App Review per permission, and some access needs Business Verification. No wait is published.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect longer than a simple form: Meta app setup involves use cases and a developer account."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "for-public-distribution",
+      "minDays": null,
+      "maxDays": null,
+      "text": "Not documented by the provider"
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "The Meta pages read give no review duration, so no number is stated."
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s10",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Create an app and choose use cases",
+      "detail": "Pick the use cases for what you need. Some use cases cannot be combined in one app.",
+      "actor": "you",
+      "why": "Needs your Meta developer account.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "You can add multiple use cases to a single app, provided they are compatible with each other."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Register the redirect URI in the Facebook Login settings",
+      "detail": "Verify the valid OAuth redirect URIs in the client OAuth settings and use the same URL in the login dialog.",
+      "actor": "you",
+      "why": "Set in the signed-in App Dashboard.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "The URL that you want to redirect the person logging in back to."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Build and test with people who have a role on the app",
+      "detail": "Standard Access works for people with a role on the app.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Permissions with Standard Access, however, can only be requested from app users who have a role on the requesting app, and features with Standard Access are only active for app users who have a role on the app."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Connect a Business and complete Business Verification if required",
+      "detail": "Only an Admin of the Business can finish verification.",
+      "actor": "you",
+      "why": "Identity and business documents are checked by Meta.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "Note that anyone with an Administrator role on your app can connect it to a Business, but only someone with an Admin role in the Business will be able to complete the verification process."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Submit App Review for each permission and feature",
+      "detail": "Explain why you need each permission and show how you use the data.",
+      "actor": "you",
+      "why": "A Meta reviewer tests your app.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "App Review requires you to identify each of the permissions and features your app needs, describe why your app needs them, and show us how your app uses the data returned or accepted by our APIs."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 6,
+      "title": "Switch to Live mode after approval",
+      "detail": "Switching too early leaves unapproved permissions inactive.",
+      "actor": "you",
+      "why": "A deliberate release decision.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "If you switch your app to Live mode prematurely, your app will be unable to request unapproved permission from app users, and any unapproved permissions will be inactive."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "app-review",
+      "title": "App Review is needed for users without a role",
+      "detail": "If everyone using the app has a role on it, App Review is not required.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "If your app will only be used by app users who have a role on the app itself, App Review is not required."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "business-verification",
+      "title": "Business Verification",
+      "detail": "Meta verifies your identity as a business entity.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Business Verification is a process that allows us to verify your identity as a business entity."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "business-verification",
+      "title": "Instagram Advanced Access needs App Review and Business Verification",
+      "detail": "Standard Access is enough only for your own accounts.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "This access level requires App Review and Business Verification."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "user-cap",
+      "title": "Standard Access only serves app users with a role",
+      "detail": "Everyone else sees nothing until Advanced Access is approved.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Permissions with Standard Access, however, can only be requested from app users who have a role on the requesting app, and features with Standard Access are only active for app users who have a role on the app."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "Redirect URI must be in the client OAuth settings",
+      "detail": "Use the same redirect_uri in the login dialog.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "The URL that you want to redirect the person logging in back to."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "app-review",
+      "title": "App Review submissions are limited",
+      "detail": "Three submissions can be in progress per developer and 15 per rolling 30 days.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "A submission counts toward your in-progress limit from the time you submit it until Meta issues a decision."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Long-lived user tokens last about 60 days",
+      "detail": "The token expires if unused and the person has to log in again.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s7",
+            "quote": "If no requests are made, the token will expire after about 60 days and the person will have to go through the login flow again to get a new token."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "rate-limit",
+      "title": "All Graph API requests are rate limited",
+      "detail": "Limits are tracked per app or per user depending on the token.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s8",
+            "quote": "All API requests are subject to rate limits."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Review duration and Business Verification duration",
+      "detail": "The pages read give neither.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "unverified",
+        "note": "Not stated on the Meta pages read."
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Implement the login redirect and token exchange and handle rate limit errors.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s8",
+              "quote": "All API requests are subject to rate limits."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Prepare the permission list and the App Review explanations.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "App Review requires you to identify each of the permissions and features your app needs, describe why your app needs them, and show us how your app uses the data returned or accepted by our APIs."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Sign in with a Meta developer account and create the app.",
+        "reason": "login",
+        "evidence": {
+          "tag": "unverified",
+          "note": "The agent requested the apps page and got an HTTP 200 shell that does not show a sign-in (see v-meta-01)."
+        }
+      },
+      {
+        "item": "Complete Business Verification as an Admin of the Business.",
+        "reason": "identity",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s3",
+              "quote": "Note that anyone with an Administrator role on your app can connect it to a Business, but only someone with an Admin role in the Business will be able to complete the verification process."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Pass App Review.",
+        "reason": "human-review",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s4",
+              "quote": "As part of the review process we will test your app to verify that it actually uses the permissions and features you are requesting."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "A permission is inactive for real users",
+      "action": "Check that App Review approved it for Advanced Access and that the app is in Live mode.",
+      "link": "https://developers.facebook.com/documentation/development/release",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Only permissions approved through the App Review process can be granted to your app by app users without a role on the app, and only approved features will be active for those users."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "You cannot submit an App Review request",
+      "action": "You may have hit the submission limits. The App Dashboard shows the next date you can submit.",
+      "link": "https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "A submission counts toward your in-progress limit from the time you submit it until Meta issues a decision."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your Meta OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s10",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.facebook.com/documentation/development/release",
+      "title": "Meta for Developers: Release and App Review",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.facebook.com/documentation/development/graph-api/overview/access-levels",
+      "title": "Meta for Developers: Access levels",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s3",
+      "url": "https://developers.facebook.com/documentation/development/release/business-verification",
+      "title": "Meta for Developers: Business Verification",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s4",
+      "url": "https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review",
+      "title": "Meta for Developers: App Review",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s5",
+      "url": "https://developers.facebook.com/documentation/facebook-login/guides/advanced/manual-flow",
+      "title": "Meta for Developers: Manually build a login flow",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s6",
+      "url": "https://developers.facebook.com/documentation/instagram-platform/overview",
+      "title": "Meta for Developers: Instagram Platform overview",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s7",
+      "url": "https://developers.facebook.com/documentation/facebook-login/guides/access-tokens/get-long-lived",
+      "title": "Meta for Developers: Long-lived access tokens",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s8",
+      "url": "https://developers.facebook.com/docs/graph-api/overview/rate-limiting/",
+      "title": "Meta for Developers: Rate limits",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://developers.facebook.com/documentation/development/create-an-app",
+      "title": "Meta for Developers: Create an app",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.facebook.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s10",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

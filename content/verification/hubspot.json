@@ -1,0 +1,34 @@
+[
+  {
+    "id": "v-hubspot-01",
+    "guideSlug": "hubspot",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://app.hubspot.com/developer.",
+    "observed": "HTTP 200 with no redirect on a client-rendered page, so sign-in could not be observed.",
+    "outcome": "could-not-verify",
+    "note": "Reachability only. A HubSpot developer account is needed for any attempt."
+  },
+  {
+    "id": "v-hubspot-c1",
+    "guideSlug": "hubspot",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/0/detail",
+    "outcome": "corrected",
+    "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/overview.md",
+    "before": "Draft hypothesis: HubSpot has private apps (token) and public apps (OAuth), and listing needs review.",
+    "after": "The docs say new legacy apps cannot be created. Apps are built with projects and the CLI, with distribution set to marketplace or private, and OAuth required for multiple accounts.",
+    "note": "The guide was rewritten around the developer platform."
+  },
+  {
+    "id": "v-hubspot-c2",
+    "guideSlug": "hubspot",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/approvalWait/value/text",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+    "note": "Initial review within 10 business days is documented. Total time to approval is not, and the guide says so."
+  }
+]

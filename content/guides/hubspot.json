@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "hubspot",
+  "app": {
+    "name": "HubSpot",
+    "docsUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview.md"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 2,
+    "label": "Self-serve plus review",
+    "rationale": "Tier 2 because OAuth apps can be installed on your own allowlisted accounts without review, but the Marketplace listing has install minimums and an initial review of up to 10 business days (approvalWait)."
+  },
+  "headline": "Build on the developer platform with the HubSpot CLI. Legacy public apps can no longer be created. Marketplace listing needs real installs and a review.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect longer than a simple form: the CLI, a project and a hosted OAuth backend are needed."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "for-public-distribution",
+      "minDays": null,
+      "maxDays": 10,
+      "text": "Marketplace only: an initial review within 10 business days. The total time to approval is not documented."
+    },
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s4",
+          "quote": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Use the developer platform, not legacy apps",
+      "detail": "New legacy private and public apps cannot be created. Apps are built and deployed with projects and the HubSpot CLI.",
+      "actor": "either",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "HubSpot's new developer platform, built and managed via projects, provides multiple advantages over legacy private and public apps, including a new file-based build-and-deploy framework."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Choose OAuth for multi-account distribution",
+      "detail": "Static auth tokens only work for one account at a time. Set the app to use OAuth.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "OAuth is required for multiple accounts, while static auth access tokens are used for installing in a single account at a time."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Add redirect URLs and scopes to the app configuration",
+      "detail": "Each OAuth app needs at least one redirect URL, up to 20, and at least one required scope.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Each OAuth app must have at least one auth redirect URL and can have a maximum of 20."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Host an OAuth backend",
+      "detail": "HubSpot expects you to run a service that starts the flow and stores tokens.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "You'll need to set up and host an OAuth backend service"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Sign the Acceptable Use Policy before installing outside test accounts",
+      "detail": "Until it is signed you can only install in developer test accounts.",
+      "actor": "you",
+      "why": "A legal agreement signed by an account admin.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "Until the AUP is signed, you won't be able to install your app in accounts other than developer test accounts."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 6,
+      "title": "List on the Marketplace when you meet the minimums",
+      "detail": "You need at least three active, unique installs and OAuth as the only auth method.",
+      "actor": "you",
+      "why": "A Super Admin submits the listing and HubSpot reviews it.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "your app must have at least three active, unique installs."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "other",
+      "title": "Legacy public and private app creation is closed",
+      "detail": "Old tutorials that create legacy public apps no longer apply to new apps.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "New legacy apps cannot be created."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "Redirect URLs must be HTTPS, maximum 20",
+      "detail": "Add every environment's callback, including Composio's if used.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Redirect URLs must use HTTPS."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "app-review",
+      "title": "Marketplace listing review",
+      "detail": "The Ecosystem Quality team reviews the listing and answers by email.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "The HubSpot Ecosystem Quality team will review your submission and follow up via email when the app has been approved or rejected."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Three active installs to list",
+      "detail": "Active installs are unaffiliated production accounts with successful activity in the past 30 days.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "your app must have at least three active, unique installs."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "OAuth must be the only auth method for a listing",
+      "detail": "Remove static-token fallbacks before listing.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "your app must use OAuth as its sole authorization method."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Install caps before listing",
+      "detail": "A Marketplace OAuth app can be installed in up to 25 accounts before listing, and a private OAuth app in up to 10 allowlisted accounts.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "can be installed in up to 25 accounts (not including developer test accounts)"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "paid-plan",
+      "title": "API call allowance depends on the installing account's subscription",
+      "detail": "Plan your call volume against the customer's subscription.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s7",
+            "quote": "The number of calls your app can make is based on your account subscription"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "rate-limit",
+      "title": "Rate limits apply per app and account",
+      "detail": "Check the usage guidelines for burst and daily limits.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s7",
+            "quote": "Rate limits The number of calls your app can make is based on your account subscription"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Tokens come as access and refresh tokens",
+      "detail": "Exchange the code for both and refresh the access token.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s8",
+            "quote": "it can exchange that code for an access and refresh token"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Write the project and app configuration files and the OAuth backend code.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "You'll need to set up and host an OAuth backend service"
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Sign in to HubSpot and create a developer account and test accounts.",
+        "reason": "login",
+        "evidence": {
+          "tag": "unverified",
+          "note": "The agent requested the developer console and got an HTTP 200 shell that does not show a sign-in (see v-hubspot-01)."
+        }
+      },
+      {
+        "item": "Sign the Acceptable Use Policy.",
+        "reason": "legal",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s3",
+              "quote": "Until the AUP is signed, you won't be able to install your app in accounts other than developer test accounts."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Have a Super Admin submit the listing and wait for the review.",
+        "reason": "human-review",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s5",
+              "quote": "The HubSpot Ecosystem Quality team will review your submission and follow up via email when the app has been approved or rejected."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "Cannot install the app in a customer account",
+      "action": "Check whether the Acceptable Use Policy is signed and whether the install cap for your distribution type was reached.",
+      "link": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "Until the AUP is signed, you won't be able to install your app in accounts other than developer test accounts."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "A tutorial tells you to create a legacy public app",
+      "action": "Use the developer platform and the HubSpot CLI instead.",
+      "link": "https://developers.hubspot.com/docs/apps/developer-platform/overview.md",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "New legacy apps cannot be created."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your HubSpot OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s9",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview.md",
+      "title": "HubSpot Docs: Authentication overview (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration.md",
+      "title": "HubSpot Docs: App configuration (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s3",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot.md",
+      "title": "HubSpot Docs: Manage apps in HubSpot (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s4",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md",
+      "title": "HubSpot Docs: App Marketplace listing requirements (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s5",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/listing-your-app.md",
+      "title": "HubSpot Docs: Listing your app (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s6",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/overview.md",
+      "title": "HubSpot Docs: Developer platform overview (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s7",
+      "url": "https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines.md",
+      "title": "HubSpot Docs: API usage guidelines and limits (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s8",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide.md",
+      "title": "HubSpot Docs: OAuth quickstart (Markdown version)",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.hubspot.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

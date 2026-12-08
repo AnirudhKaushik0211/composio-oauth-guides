@@ -1,0 +1,33 @@
+[
+  {
+    "id": "v-notion-01",
+    "guideSlug": "notion",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://www.notion.so/profile/integrations.",
+    "observed": "One redirect to https://app.notion.com/profile/integrations and an HTTP 200 client-rendered page. The agent could not tell from the HTTP response whether a sign-in screen was shown.",
+    "outcome": "could-not-verify",
+    "note": "Reachability only. Creating an integration needs a workspace owner account."
+  },
+  {
+    "id": "v-notion-c1",
+    "guideSlug": "notion",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/3/detail",
+    "outcome": "corrected",
+    "sourceUrl": "https://developers.notion.com/guides/authorization/overview",
+    "before": "Draft hypothesis: Notion has internal integrations (a secret, no OAuth) and public integrations (OAuth).",
+    "after": "The current docs use the word connection and list four types: internal connection API tokens, personal access tokens, OAuth integrations scoped to chosen workspaces, and public integrations. OAuth integrations do not need Marketplace review to start.",
+    "note": "The guide now speaks of OAuth integrations and internal connections."
+  },
+  {
+    "id": "v-notion-c2",
+    "guideSlug": "notion",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/4/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.notion.com/reference/request-limits"
+  }
+]

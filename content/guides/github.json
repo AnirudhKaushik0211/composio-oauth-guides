@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "github",
+  "app": {
+    "name": "GitHub (OAuth App)",
+    "docsUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 1,
+    "label": "Easy self-serve",
+    "rationale": "Tier 1 because the app is created in a form with no provider review (approvalWait) and the extra gate is an optional organization owner approval (requirements 'Organizations can restrict OAuth apps')."
+  },
+  "headline": "Create the app yourself in Developer settings. GitHub does not review it. Organizations that restrict OAuth apps need an owner to approve it.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect minutes: it is one form plus a code exchange."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "no",
+      "minDays": null,
+      "maxDays": null,
+      "text": "No GitHub review. An organization owner may need to approve the app for that organization."
+    },
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s4",
+          "quote": "Users can request owner approval for OAuth apps"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Decide between an OAuth App and a GitHub App",
+      "detail": "GitHub recommends a GitHub App for most new integrations. Choose an OAuth App when you only need to act as the signed-in user or need enterprise-level resources.",
+      "actor": "either",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Consider building a GitHub App instead of an OAuth app."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Open Developer settings and click New OAuth App",
+      "detail": "Profile picture, Settings, Developer settings, OAuth apps, New OAuth App.",
+      "actor": "you",
+      "why": "The form sits behind your signed-in GitHub account (the agent saw the sign-in redirect).",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Click New OAuth App."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Enter the homepage URL and callback URL(s)",
+      "detail": "Add your app's homepage and up to 10 callback URLs. Add the Composio callback URL here if you will connect through Composio.",
+      "actor": "you",
+      "why": "Typed into the signed-in form. The agent can prepare the exact values.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "You can enter up to 10 callback URLs."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Keep expiring user tokens enabled",
+      "detail": "Plan for access tokens that expire and refresh tokens. Newly registered apps will not be able to turn expiry off from January 5, 2027.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Generate a client secret and store it",
+      "detail": "Copy the client ID and secret into your secret store. The token exchange needs both.",
+      "actor": "you",
+      "why": "Secrets are shown in the signed-in console and must go straight into your own vault.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "The client secret you received from GitHub for your OAuth app."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 6,
+      "title": "Implement the web flow with an exact redirect_uri",
+      "detail": "Send users to authorize, receive the code on your callback, exchange it for tokens, and refresh tokens before they expire.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "You can use the refresh token to generate a new access token and a new refresh token."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "redirect-uri",
+      "title": "Redirect URL must match a registered callback URL",
+      "detail": "Without wildcard matching the redirect URL must exactly match the callback URL. Wildcard matching exists but widens risk.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "When wildcard matching is disabled, the redirect URL must exactly match the callback URL."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "URL fragments in redirect URLs will be rejected from 2027-02-01",
+      "detail": "Remove fragments from callback URLs and redirect_uri values.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Starting February 1, 2027, GitHub.com will reject authorization requests that use a redirect URL containing a URL fragment"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "scopes",
+      "title": "Scopes default to none",
+      "detail": "If you send no scope, the token has no scopes unless the user already authorized some for the app.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "If not provided, scope defaults to an empty list for users that have not authorized any scopes for the application."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "app-review",
+      "title": "Organizations can restrict OAuth apps",
+      "detail": "When restrictions are on, members request owner approval and the app cannot reach private organization resources until approved.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "Users can request owner approval for OAuth apps"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "New organizations restrict OAuth apps by default",
+      "detail": "Expect the approval step for organization data.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "When you create a new organization, OAuth app access restrictions are enabled by default."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "rate-limit",
+      "title": "5,000 requests per hour per user",
+      "detail": "Requests made by an OAuth app on a user's behalf count towards that user's personal rate limit. OAuth apps do not scale their limit.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "All of these requests count towards your personal rate limit of 5,000 requests per hour."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Access tokens expire after eight hours when expiry is on",
+      "detail": "Refresh tokens expire after six months without use.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "The access token expires after eight hours, and the refresh token expires after six months without use."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "100 OAuth apps per user or organization",
+      "detail": "A user or organization can own up to 100 OAuth apps.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "A user or organization can own up to 100 OAuth apps."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Implement the authorization code flow, state check and token refresh against GitHub's documented endpoints.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s2",
+              "quote": "You can use the refresh token to generate a new access token and a new refresh token."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Prepare the callback URL list, scope list and the Composio auth config values.",
+        "evidence": {
+          "tag": "unverified",
+          "note": "Inferred. Nothing in the provider docs says an agent can do this."
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Sign in to GitHub and open Developer settings.",
+        "reason": "login",
+        "evidence": {
+          "tag": "tested",
+          "logId": "v-github-01",
+          "note": "Observed by an unauthenticated agent request: both console URLs redirected to the GitHub sign-in page."
+        }
+      },
+      {
+        "item": "Create the OAuth App and copy the client secret.",
+        "reason": "login",
+        "evidence": {
+          "tag": "unverified",
+          "note": "Not attempted by the agent: it needs a signed-in personal account (see v-github-02)."
+        }
+      },
+      {
+        "item": "Ask an organization owner to approve the app when the organization restricts OAuth apps.",
+        "reason": "human-review",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s4",
+              "quote": "Users can request owner approval for OAuth apps"
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "redirect_uri mismatch or callback error",
+      "action": "Compare the redirect_uri in your request with the registered callback URL character by character. Check whether wildcard matching is on for that URL.",
+      "link": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "When wildcard matching is disabled, the redirect URL must exactly match the callback URL."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "Organization repositories or members are missing from API results",
+      "action": "Ask an organization owner to approve the OAuth app in the organization's OAuth app policy.",
+      "link": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "API access to private organization resources is not available for unapproved OAuth apps."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your GitHub OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s9",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "GitHub Docs: Creating an OAuth app",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.github.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "title": "GitHub Docs: Authorizing OAuth apps",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.github.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s3",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "title": "GitHub Docs: Differences between GitHub Apps and OAuth apps",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.github.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s4",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "title": "GitHub Docs: About OAuth app access restrictions",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.github.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s5",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "title": "GitHub Docs: Rate limits for the REST API",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.github.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

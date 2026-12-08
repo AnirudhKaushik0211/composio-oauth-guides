@@ -1,0 +1,217 @@
+import { TIER_LABELS, type Evidence, type Guide, type VerificationEntry } from "../shared/guide";
+import { h, safeLink } from "./h";
+
+export interface IndexEntry {
+  slug: string;
+  name: string;
+  tier: 1 | 2 | 3;
+  ttft: string;
+  approval: string;
+  headline: string;
+  minMinutes: number | null;
+}
+export interface ContentIndex {
+  guides: IndexEntry[];
+  examples: string[];
+  mock: boolean;
+}
+export interface VerificationData {
+  entries: VerificationEntry[];
+  totals: Record<string, { confirmed: number; corrected: number; "could-not-verify": number }>;
+  names: Record<string, string>;
+}
+
+const SOURCE_LABEL: Record<string, string> = {
+  allowlist: "official docs",
+  "app-domain": "app's own domain",
+  "app-linked": "linked from the app's site",
+  other: "other",
+};
+
+export function evidenceChip(e: Evidence, g: Guide): HTMLElement {
+  const used = (e.sources ?? []).map((r) => ({ r, s: g.sources.find((x) => x.id === r.sourceId) }));
+  const hosts = [...new Set(used.map((u) => u.s?.host).filter(Boolean))].join(", ");
+  const label = e.tag === "documented" && hosts ? `documented · ${hosts}` : e.tag;
+  const det = h("details", { class: `ev ev-${e.tag}` });
+  det.append(h("summary", { class: `chip chip-${e.tag}`, text: label, attrs: { "aria-label": `Evidence: ${label}` } }));
+  const body = h("div", { class: "ev-body" });
+  if (e.tag === "documented") {
+    for (const { r, s } of used) {
+      const cls = s ? SOURCE_LABEL[s.official] : "";
+      body.append(
+        h("blockquote", { text: r.quote }),
+        h("p", { class: "ev-src" }, s ? safeLink(s.title || s.host, s.url) : "source not listed", s ? ` (${s.host}, ${cls}${s.linkedFrom ? ` from ${s.linkedFrom}` : ""})` : ""),
+      );
+    }
+    if (g.kind === "generated") body.append(h("p", { class: "note", text: "Documented means this quote exists on the fetched page. It does not prove the page supports the claim." }));
+  }
+  if (e.tag === "tested") {
+    const probe = e.probeId ? g.probes.find((p) => p.id === e.probeId) : undefined;
+    body.append(h("p", { text: probe ? `Probe ${probe.id} (${probe.kind}): ${probe.result}` : e.logId ? `Setup attempt log entry ${e.logId}. See the verification log.` : "Recorded attempt." }));
+  }
+  if (e.note) body.append(h("p", { class: "note", text: e.note }));
+  if (e.checkedAt) body.append(h("p", { class: "note", text: `Quote checked against the live page on ${e.checkedAt}.` }));
+  det.append(body);
+  return det;
+}
+
+function evBlock(label: string, value: string, e: Evidence, g: Guide): HTMLElement {
+  return h("div", { class: "stat" }, h("div", { class: "stat-label", text: label }), h("div", { class: "stat-value", text: value }), evidenceChip(e, g));
+}
+
+function actorChip(a: string): HTMLElement {
+  const text = a === "you" ? "You" : a === "agent" ? "Agent" : "Either";
+  return h("span", { class: `actor actor-${a}`, text });
+}
+
+export function sourceCaveat(g: Guide): string | null {
+  const used = new Set<string>();
+  const walk = (e: Evidence) => {
+    if (e.tag === "documented") for (const r of e.sources ?? []) used.add(r.sourceId);
+  };
+  [g.timeToFirstToken.evidence, g.approvalWait.evidence, ...g.steps.map((s) => s.evidence), ...g.requirements.map((s) => s.evidence), ...g.needOwnAppBecause.map((s) => s.evidence)].forEach(walk);
+  if (g.kind !== "generated" || used.size === 0) return null;
+  const srcs = g.sources.filter((s) => used.has(s.id));
+  if (srcs.some((s) => s.official === "allowlist")) return null;
+  const hosts = [...new Set(srcs.map((s) => s.host))].join(", ");
+  return `All sources are from ${hosts}. We cannot confirm this is the provider's official documentation.`;
+}
+
+export function evidenceLegend(): HTMLElement {
+  return h(
+    "section",
+    { class: "legend", attrs: { "aria-label": "Evidence tags" } },
+    h("h2", { text: "How to read the evidence tags" }),
+    h("ul", {},
+      h("li", {}, h("span", { class: "chip chip-tested", text: "tested" }), " An agent or person actually attempted it and observed the result (the log says what and when). Reachability only is said so in the note."),
+      h("li", {}, h("span", { class: "chip chip-documented", text: "documented" }), " A verbatim quote exists on a page of the provider's documentation, linked next to the claim. It shows the quote is there, not that the quote proves the claim."),
+      h("li", {}, h("span", { class: "chip chip-unverified", text: "unverified" }), " No source or attempt supports it, or it could not be checked. The note says why."),
+    ),
+  );
+}
+
+export function renderGuide(g: Guide, tools?: { onCopy(): void; onDownload(): void }): HTMLElement {
+  const root = h("article", { class: "guide" });
+  const provisional = g.approvalWait.evidence.tag === "unverified";
+
+  if (g.kind === "generated") {
+    root.append(
+      h("div", { class: "banner banner-generated", attrs: { role: "note" } },
+        h("strong", { text: `Generated by an AI agent on ${g.generatedAt.slice(0, 10)}. ` }),
+        "Not reviewed by the provider or a human. Check the evidence tags and open the quotes before you rely on anything. Search used: ",
+        g.generation?.searchProvider === "gemini-grounding" ? "web search grounding." : "none (the app's own homepage and common docs addresses).",
+      ),
+    );
+    const caveat = sourceCaveat(g);
+    if (caveat) root.append(h("div", { class: "banner banner-warn", text: caveat }));
+  } else {
+    root.append(h("div", { class: "banner banner-curated", text: `Hand-curated from the provider's official docs. ${g.checkedAt ? `Quotes last checked against the live pages on ${g.checkedAt}.` : ""}` }));
+  }
+
+  root.append(
+    h("header", { class: "guide-head" },
+      h("h1", { text: `${g.app.name}: OAuth app setup` }),
+      h("div", { class: "badges" },
+        h("span", { class: `tier tier-${g.tier.level}`, text: `Tier ${g.tier.level}: ${TIER_LABELS[g.tier.level]}` }),
+        provisional ? h("span", { class: "tier tier-prov", text: "provisional" }) : null,
+      ),
+      h("p", { class: "derived-label", text: "Summary, derived from the evidenced items below, not independently evidenced:" }),
+      h("p", { class: "headline", text: g.headline }),
+      h("p", { class: "rationale", text: g.tier.rationale }),
+      g.app.website ? h("p", {}, "Website: ", safeLink(g.app.website, g.app.website)) : null,
+    ),
+    h("div", { class: "stats" },
+      evBlock("Time to first working token", g.timeToFirstToken.value.text, g.timeToFirstToken.evidence, g),
+      evBlock("Expected approval wait", g.approvalWait.value.text + (g.approvalWait.value.required === "no" ? " (no approval needed)" : ""), g.approvalWait.evidence, g),
+    ),
+    h("div", { class: "summary-bar", attrs: { role: "img", "aria-label": `${g.summary.tested} tested, ${g.summary.documented} documented, ${g.summary.unverified} unverified` } },
+      h("span", { class: "chip chip-tested", text: `${g.summary.tested} tested` }),
+      h("span", { class: "chip chip-documented", text: `${g.summary.documented} documented` }),
+      h("span", { class: "chip chip-unverified", text: `${g.summary.unverified} unverified` }),
+      ` of ${g.summary.claims} claims`,
+    ),
+  );
+
+  if (tools) {
+    root.append(
+      h("div", { class: "tools" },
+        h("button", { text: "Copy as Markdown", attrs: { type: "button" }, on: { click: () => tools.onCopy() } }),
+        h("button", { text: "Download .md", attrs: { type: "button" }, on: { click: () => tools.onDownload() } }),
+      ),
+    );
+  }
+
+  if (g.needOwnAppBecause.length) {
+    root.append(h("section", {}, h("h2", { text: "You need your own app if" }),
+      h("ul", { class: "plain" }, ...g.needOwnAppBecause.map((x) => h("li", {}, x.value, " ", evidenceChip(x.evidence, g))))));
+  }
+
+  root.append(
+    h("section", { class: "split" },
+      h("h2", { text: "What the agent can do, and where you take over" }),
+      h("div", { class: "cols" },
+        h("div", { class: "col col-agent" }, h("h3", { text: "Agent can do" }),
+          h("ul", { class: "plain" }, ...g.agentSplit.agentCanDo.map((a) => h("li", {}, a.item, " ", evidenceChip(a.evidence, g))))),
+        h("div", { class: "col col-you" }, h("h3", { text: "You must take over" }),
+          h("ul", { class: "plain" }, ...g.agentSplit.youMustDo.map((a) => h("li", {}, a.item, " ", h("span", { class: "reason", text: `(${a.reason})` }), " ", evidenceChip(a.evidence, g))))),
+      ),
+    ),
+    h("section", {}, h("h2", { text: "Steps" }),
+      h("ol", { class: "steps" }, ...g.steps.map((s) =>
+        h("li", {}, actorChip(s.actor), " ", h("strong", { text: s.title }), h("p", { text: s.detail }),
+          s.why ? h("p", { class: "note", text: `Why you: ${s.why}` }) : null, evidenceChip(s.evidence, g))))),
+  );
+
+  if (g.requirements.length) {
+    const order = ["blocker", "slow", "minor"] as const;
+    root.append(h("section", {}, h("h2", { text: "Requirements and gotchas" }),
+      ...order.flatMap((sev) => {
+        const items = g.requirements.filter((r) => r.severity === sev);
+        if (!items.length) return [];
+        return [h("h3", { class: `sev sev-${sev}`, text: sev === "blocker" ? "Can block you" : sev === "slow" ? "Will slow you down" : "Good to know" }),
+          h("ul", { class: "plain" }, ...items.map((r) => h("li", {}, h("strong", { text: r.title }), h("span", { class: "cat", text: ` [${r.category}]` }), h("p", { text: r.detail }), evidenceChip(r.evidence, g))))];
+      })));
+  }
+  if (g.ifBlocked.length) {
+    root.append(h("section", {}, h("h2", { text: "If you are blocked" }),
+      h("ul", { class: "plain" }, ...g.ifBlocked.map((b) =>
+        h("li", {}, h("strong", { text: b.symptom }), h("p", {}, b.action, b.link ? " " : "", b.link ? safeLink("Link", b.link) : null), evidenceChip(b.evidence, g))))));
+  }
+  root.append(h("section", {}, h("h2", { text: "Connect it to Composio" }),
+    h("p", {}, g.composioStep.text, " ", safeLink("Composio docs", g.composioStep.link)), evidenceChip(g.composioStep.evidence, g)));
+
+  root.append(h("section", {}, h("h2", { text: "Sources" }),
+    h("ul", { class: "plain" }, ...g.sources.map((s) =>
+      h("li", {}, `${s.id}: `, safeLink(s.title || s.host, s.url), ` (${s.host}, ${SOURCE_LABEL[s.official]}${s.linkedFrom ? ` from ${s.linkedFrom}` : ""}, fetched ${s.fetchedAt.slice(0, 10)})`)))));
+  if (g.probes.length) {
+    root.append(h("section", {}, h("h2", { text: "Probes the generator ran" }),
+      h("ul", { class: "plain" }, ...g.probes.map((p) => h("li", { text: `${p.id} ${p.kind}: ${p.result}` })))));
+  }
+  root.append(h("p", { class: "disclaimer", text: g.disclaimer }));
+  return root;
+}
+
+export function renderVerification(v: VerificationData): HTMLElement {
+  const root = h("article", { class: "verification" }, h("h1", { text: "Verification log" }),
+    h("p", { text: "What was checked against real sources or setup attempts, what was corrected, and what could not be verified. Entries are written by hand after reading the provider's live documentation." }));
+  const corrected = v.entries.filter((e) => e.outcome === "corrected");
+  root.append(h("section", {}, h("h2", { text: `What I corrected (${corrected.length})` }),
+    corrected.length
+      ? h("ul", { class: "plain" }, ...corrected.map((e) => h("li", {}, h("strong", { text: `${v.names[e.guideSlug] ?? e.guideSlug} ${e.claimRef ?? ""}` }),
+        h("p", { text: `Before: ${e.before}` }), h("p", { text: `After: ${e.after}` }), e.sourceUrl ? safeLink("Source", e.sourceUrl) : null)))
+      : h("p", { text: "No corrections recorded." })));
+  root.append(h("section", {}, h("h2", { text: "Totals per guide" }),
+    h("table", {}, h("thead", {}, h("tr", {}, ...["Guide", "Confirmed", "Corrected", "Could not verify"].map((t) => h("th", { text: t })))),
+      h("tbody", {}, ...Object.entries(v.totals).map(([slug, t]) =>
+        h("tr", {}, h("td", {}, h("a", { text: v.names[slug] ?? slug, attrs: { href: `/g/${slug}`, "data-link": "" } })),
+          h("td", { text: String(t.confirmed) }), h("td", { text: String(t.corrected) }), h("td", { text: String(t["could-not-verify"]) })))))));
+  const attempts = v.entries.filter((e) => e.kind === "setup-attempt");
+  root.append(h("section", {}, h("h2", { text: "Setup attempts" }),
+    h("ul", { class: "plain" }, ...attempts.map((e) => h("li", {}, h("strong", { text: `${v.names[e.guideSlug] ?? e.guideSlug}, ${e.date}, ${e.outcome}` }),
+      h("p", { text: `Tried: ${e.action}` }), h("p", { text: `Observed: ${e.observed}` }), e.note ? h("p", { class: "note", text: e.note }) : null)))));
+  const checks = v.entries.filter((e) => e.kind === "claim-check");
+  root.append(h("section", {}, h("h2", { text: "Claim checks" }),
+    h("ul", { class: "plain" }, ...checks.map((e) => h("li", {}, h("strong", { text: `${v.names[e.guideSlug] ?? e.guideSlug} ${e.claimRef}: ${e.outcome}, ${e.date}` }),
+      e.note ? h("p", { text: e.note }) : null, e.sourceUrl ? safeLink("Source", e.sourceUrl) : null)))));
+  return root;
+}

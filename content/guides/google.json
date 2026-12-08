@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "google",
+  "app": {
+    "name": "Google (Gmail and Drive scopes)",
+    "docsUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview?hl=en"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 3,
+    "label": "Heavily gated",
+    "rationale": "Tier 3 because sensitive scopes need verification (up to 10 days) and restricted scopes add an annual third-party security assessment whose cost and duration the docs do not state (requirements 'Restricted scopes need a security assessment')."
+  },
+  "headline": "You can start in Testing mode with up to 100 test users. Public apps with sensitive or restricted scopes need Google verification, and restricted scopes also need a security assessment.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect an hour or so for a Cloud project, consent screen and client in Testing mode."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "for-public-distribution",
+      "minDays": null,
+      "maxDays": 10,
+      "text": "Sensitive scope verification can take up to 10 days. Restricted scopes also need a security assessment whose duration is not documented on the pages read."
+    },
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s2",
+          "quote": "The sensitive scope verification process can take up to 10 days to complete."
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Create a Google Cloud project and configure the OAuth consent screen",
+      "detail": "Provide app details, choose Internal or External user type, define scopes and add test users.",
+      "actor": "you",
+      "why": "Needs your Google account and a Cloud project you own.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "To configure your OAuth consent screen, you'll need to provide app details, select the user type (internal or external), define the necessary scopes, and potentially add test users if applicable."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Create an OAuth client ID",
+      "detail": "Create a Web application client and register authorized redirect URIs, including Composio's callback if used.",
+      "actor": "you",
+      "why": "Created in the signed-in Cloud console.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s7",
+            "quote": "To authenticate end users and access user data in your app, you need to create one or more OAuth 2.0 Client IDs."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Pick the least sensitive scopes that work",
+      "detail": "Non-sensitive scopes avoid verification. Sensitive and restricted scopes add review.",
+      "actor": "either",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "Sensitive and restricted scopes require additional verification and security assessments due to their access levels to user data, so consider using non-sensitive alternatives whenever possible."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Develop in Testing mode",
+      "detail": "Only users on the test user allowlist can sign in, up to 100. Refresh tokens expire after 7 days in Testing for most scopes.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Only users explicitly added to the test user allowlist can access the app (limited to a hard cap of 100 test users)."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Submit for verification before going public",
+      "detail": "Use the Cloud Console Verification Center, declare all scopes, justify each, and record a video for sensitive scopes.",
+      "actor": "you",
+      "why": "Google reviewers decide, using your domain, privacy policy and justification.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Submitting your app for verification involves confirming policy compliance, keeping contact information current, using the Cloud Console Verification Center, declaring all scopes, and providing detailed justification and a video demonstration for sensitive scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 6,
+      "title": "Complete the security assessment for restricted scopes",
+      "detail": "Required when you store or transmit restricted scope data on servers. It is annual and done by a Google-approved third party.",
+      "actor": "you",
+      "why": "An independent assessor and likely a paid engagement. Cost is not documented on the pages read.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "If you store or transmit restricted scope data on servers, then you need to complete a security assessment."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "user-cap",
+      "title": "100 test users in Testing mode",
+      "detail": "Only allowlisted users can sign in while the app is in Testing.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "Only users explicitly added to the test user allowlist can access the app (limited to a hard cap of 100 test users)."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "user-cap",
+      "title": "Unverified apps with sensitive scopes show a warning and are capped at 100 users",
+      "detail": "Publishing without verification shows the warning screen.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "unverified app warnings (Danger UI) will be displayed to users, and a hard cap of 100 total users applies."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Refresh tokens expire after 7 days in Testing",
+      "detail": "Applies to external apps in Testing unless the only scopes are name, email and profile.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "is issued a refresh token expiring in 7 days"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "app-review",
+      "title": "Sensitive scope verification takes up to 10 days",
+      "detail": "Plan this into your launch.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "The sensitive scope verification process can take up to 10 days to complete."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Restricted scopes need a security assessment",
+      "detail": "Annual assessment by a Google-approved third party when data goes through your servers. Cost and duration are not stated on the pages read.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "Apps accessing restricted data from or through a third-party server must undergo an annual security assessment by a Google-approved third party."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "business-verification",
+      "title": "Verify ownership of your domains",
+      "detail": "Authorized domains must be verified in Google Search Console.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Verify ownership of your project's authorized domains within the Google Search Console."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Privacy policy hosted on your domain",
+      "detail": "It must be visible, on the same domain as your home page, and linked on the consent screen.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "The privacy policy must be visible to users, hosted within the same domain as your application's home page, and linked to on the OAuth consent screen of the Google API Console."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "redirect_uri must match an authorized redirect URI",
+      "detail": "A mismatch returns redirect_uri_mismatch.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "If this value doesn't match an authorized redirect URI for the provided client_id you will get a redirect_uri_mismatch error."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "app-review",
+      "title": "Internal apps skip verification",
+      "detail": "For apps used only inside your own Workspace organization, sensitive and restricted scopes need no further Google review.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "For apps used only internally by your Google Workspace organization, scopes aren't listed on the consent screen and use of restricted or sensitive scopes doesn't require further review by Google."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Cost and duration of the security assessment",
+      "detail": "The pages read do not state them. Ask the assessor and plan for weeks.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "unverified",
+        "note": "Not stated on the Google pages read. No number is given here."
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Read the authorization and token endpoints from Google's discovery document.",
+        "evidence": {
+          "tag": "tested",
+          "logId": "v-google-02",
+          "note": "The agent fetched the discovery document and saw authorization_endpoint, token_endpoint and scopes_supported (3 entries)."
+        }
+      },
+      {
+        "item": "Shortlist the least sensitive scopes for each feature and implement the web server flow.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s6",
+              "quote": "Sensitive and restricted scopes require additional verification and security assessments due to their access levels to user data, so consider using non-sensitive alternatives whenever possible."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Sign in to Google Cloud with your account to reach the consent screen and credentials pages.",
+        "reason": "login",
+        "evidence": {
+          "tag": "tested",
+          "logId": "v-google-01",
+          "note": "The agent requested the consent screen URL and was redirected to the Google sign-in page."
+        }
+      },
+      {
+        "item": "Verify domain ownership and submit the verification request with a justification video.",
+        "reason": "identity",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s2",
+              "quote": "Verify ownership of your project's authorized domains within the Google Search Console."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Commission the security assessment if you use restricted scopes.",
+        "reason": "payment",
+        "evidence": {
+          "tag": "unverified",
+          "note": "The docs say an independent assessor is required, but do not state a price. Payment is our inference."
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "Users see the unverified app screen",
+      "action": "Submit the app for verification, or keep it in Testing with allowlisted users while you prepare.",
+      "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview?hl=en",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "unverified app warnings (Danger UI) will be displayed to users, and a hard cap of 100 total users applies."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "redirect_uri_mismatch",
+      "action": "Register the exact redirect URI on the OAuth client and send the same string in the request.",
+      "link": "https://developers.google.com/identity/protocols/oauth2/web-server?hl=en",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "If this value doesn't match an authorized redirect URI for the provided client_id you will get a redirect_uri_mismatch error."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your Google OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s9",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview?hl=en",
+      "title": "Google Identity: OAuth app state overview",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification?hl=en",
+      "title": "Google Identity: Sensitive scope verification",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s3",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+      "title": "Google Identity: Restricted scope verification",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s4",
+      "url": "https://developers.google.com/identity/protocols/oauth2?hl=en",
+      "title": "Google Identity: Using OAuth 2.0 to access Google APIs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s5",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server?hl=en",
+      "title": "Google Identity: OAuth 2.0 for web server applications",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s6",
+      "url": "https://developers.google.com/workspace/guides/configure-oauth-consent?hl=en",
+      "title": "Google Workspace: Configure the OAuth consent screen",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s7",
+      "url": "https://developers.google.com/workspace/guides/create-credentials?hl=en",
+      "title": "Google Workspace: Create access credentials",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "developers.google.com",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

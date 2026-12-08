@@ -1,0 +1,82 @@
+[
+  {
+    "id": "v-google-01",
+    "guideSlug": "google",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://console.cloud.google.com/apis/credentials/consent.",
+    "observed": "Redirected twice to https://accounts.google.com/v3/signin/identifier?continue=... (HTTP 200 sign-in page). The consent screen pages need a signed-in Google account.",
+    "outcome": "confirmed",
+    "note": "Reachability only."
+  },
+  {
+    "id": "v-google-02",
+    "guideSlug": "google",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent fetched https://accounts.google.com/.well-known/openid-configuration (a public, read-only document).",
+    "observed": "HTTP 200 JSON with authorization_endpoint, token_endpoint and scopes_supported (3 entries).",
+    "outcome": "confirmed",
+    "note": "scopes_supported lists only the identity scopes, so it does not describe Gmail or Drive scopes."
+  },
+  {
+    "id": "v-google-03",
+    "guideSlug": "google",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Configure the consent screen in Testing mode and read the fields and warnings.",
+    "observed": "Not performed.",
+    "outcome": "could-not-verify",
+    "note": "Needs the owner's personal Google account. Left for the owner. Stop before anything needing a business or payment."
+  },
+  {
+    "id": "v-google-c1",
+    "guideSlug": "google",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/0/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview?hl=en",
+    "note": "Hard cap of 100 test users, and the exception for basic identity scopes."
+  },
+  {
+    "id": "v-google-c2",
+    "guideSlug": "google",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/1/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview?hl=en"
+  },
+  {
+    "id": "v-google-c3",
+    "guideSlug": "google",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/4/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+    "note": "Annual assessment by a Google-approved third party is documented. Price and duration are not on the page."
+  },
+  {
+    "id": "v-google-c4",
+    "guideSlug": "google",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/approvalWait/value/text",
+    "outcome": "corrected",
+    "sourceUrl": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification?hl=en",
+    "before": "Draft wording: restricted-scope approval takes weeks.",
+    "after": "Only sensitive scope verification (up to 10 days) has a documented duration. The restricted-scope assessment time is not documented, so the guide states no number for it.",
+    "note": "Removed an unsourced estimate."
+  },
+  {
+    "id": "v-google-c5",
+    "guideSlug": "google",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/2/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.google.com/identity/protocols/oauth2?hl=en"
+  }
+]

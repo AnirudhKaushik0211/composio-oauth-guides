@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.vercel
+content/drafts/*
+!content/drafts/.gitkeep
+public/content
+*.log
+coverage
+.cache

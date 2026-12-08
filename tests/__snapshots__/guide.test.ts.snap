@@ -1,0 +1,776 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ModelGuide and the Gemini JSON Schema > matches the pinned snapshot 1`] = `
+"{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "tier": {
+   "type": "object",
+   "properties": {
+    "level": {
+     "anyOf": [
+      {
+       "type": "number",
+       "const": 1
+      },
+      {
+       "type": "number",
+       "const": 2
+      },
+      {
+       "type": "number",
+       "const": 3
+      }
+     ]
+    },
+    "rationale": {
+     "type": "string",
+     "maxLength": 400
+    }
+   },
+   "required": [
+    "level",
+    "rationale"
+   ],
+   "additionalProperties": false
+  },
+  "headline": {
+   "type": "string",
+   "maxLength": 200
+  },
+  "timeToFirstToken": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "object",
+     "properties": {
+      "minMinutes": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "maxMinutes": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "text": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     "required": [
+      "minMinutes",
+      "maxMinutes",
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    "evidence": {
+     "type": "object",
+     "properties": {
+      "tag": {
+       "type": "string",
+       "enum": [
+        "tested",
+        "documented",
+        "unverified"
+       ]
+      },
+      "sources": {
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+         },
+         "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "sourceId",
+         "quote"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "probeId": {
+       "type": "string",
+       "maxLength": 20
+      },
+      "note": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     "required": [
+      "tag"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "value",
+    "evidence"
+   ],
+   "additionalProperties": false
+  },
+  "approvalWait": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "object",
+     "properties": {
+      "required": {
+       "type": "string",
+       "enum": [
+        "no",
+        "for-public-distribution",
+        "yes",
+        "unknown"
+       ]
+      },
+      "minDays": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 3650
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "maxDays": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 3650
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "text": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     "required": [
+      "required",
+      "minDays",
+      "maxDays",
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    "evidence": {
+     "type": "object",
+     "properties": {
+      "tag": {
+       "type": "string",
+       "enum": [
+        "tested",
+        "documented",
+        "unverified"
+       ]
+      },
+      "sources": {
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+         },
+         "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "sourceId",
+         "quote"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "probeId": {
+       "type": "string",
+       "maxLength": 20
+      },
+      "note": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     "required": [
+      "tag"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "value",
+    "evidence"
+   ],
+   "additionalProperties": false
+  },
+  "needOwnAppBecause": {
+   "maxItems": 6,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "evidence": {
+      "type": "object",
+      "properties": {
+       "tag": {
+        "type": "string",
+        "enum": [
+         "tested",
+         "documented",
+         "unverified"
+        ]
+       },
+       "sources": {
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "sourceId": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 8
+          },
+          "quote": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          }
+         },
+         "required": [
+          "sourceId",
+          "quote"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "probeId": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "tag"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "value",
+     "evidence"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "steps": {
+   "minItems": 3,
+   "maxItems": 15,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "n": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 600
+     },
+     "actor": {
+      "type": "string",
+      "enum": [
+       "agent",
+       "you",
+       "either"
+      ]
+     },
+     "why": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "evidence": {
+      "type": "object",
+      "properties": {
+       "tag": {
+        "type": "string",
+        "enum": [
+         "tested",
+         "documented",
+         "unverified"
+        ]
+       },
+       "sources": {
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "sourceId": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 8
+          },
+          "quote": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          }
+         },
+         "required": [
+          "sourceId",
+          "quote"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "probeId": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "tag"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "n",
+     "title",
+     "detail",
+     "actor",
+     "evidence"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "requirements": {
+   "maxItems": 20,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string",
+      "enum": [
+       "redirect-uri",
+       "scopes",
+       "app-review",
+       "business-verification",
+       "paid-plan",
+       "rate-limit",
+       "token-lifetime",
+       "user-cap",
+       "other"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 600
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "blocker",
+       "slow",
+       "minor"
+      ]
+     },
+     "evidence": {
+      "type": "object",
+      "properties": {
+       "tag": {
+        "type": "string",
+        "enum": [
+         "tested",
+         "documented",
+         "unverified"
+        ]
+       },
+       "sources": {
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "sourceId": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 8
+          },
+          "quote": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          }
+         },
+         "required": [
+          "sourceId",
+          "quote"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "probeId": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "tag"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "category",
+     "title",
+     "detail",
+     "severity",
+     "evidence"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "agentSplit": {
+   "type": "object",
+   "properties": {
+    "agentCanDo": {
+     "maxItems": 10,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "item": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "evidence": {
+        "type": "object",
+        "properties": {
+         "tag": {
+          "type": "string",
+          "enum": [
+           "tested",
+           "documented",
+           "unverified"
+          ]
+         },
+         "sources": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "sourceId": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 8
+            },
+            "quote": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 300
+            }
+           },
+           "required": [
+            "sourceId",
+            "quote"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "probeId": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "tag"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "item",
+       "evidence"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "youMustDo": {
+     "maxItems": 10,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "item": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "reason": {
+        "type": "string",
+        "enum": [
+         "login",
+         "2fa",
+         "payment",
+         "identity",
+         "legal",
+         "human-review",
+         "other"
+        ]
+       },
+       "evidence": {
+        "type": "object",
+        "properties": {
+         "tag": {
+          "type": "string",
+          "enum": [
+           "tested",
+           "documented",
+           "unverified"
+          ]
+         },
+         "sources": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "sourceId": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 8
+            },
+            "quote": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 300
+            }
+           },
+           "required": [
+            "sourceId",
+            "quote"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "probeId": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "tag"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "item",
+       "reason",
+       "evidence"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "agentCanDo",
+    "youMustDo"
+   ],
+   "additionalProperties": false
+  },
+  "ifBlocked": {
+   "maxItems": 8,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symptom": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "link": {
+      "type": "string",
+      "maxLength": 500,
+      "format": "uri"
+     },
+     "evidence": {
+      "type": "object",
+      "properties": {
+       "tag": {
+        "type": "string",
+        "enum": [
+         "tested",
+         "documented",
+         "unverified"
+        ]
+       },
+       "sources": {
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "sourceId": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 8
+          },
+          "quote": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          }
+         },
+         "required": [
+          "sourceId",
+          "quote"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "probeId": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "tag"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "symptom",
+     "action",
+     "evidence"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "sources": {
+   "maxItems": 12,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "tier",
+  "headline",
+  "timeToFirstToken",
+  "approvalWait",
+  "needOwnAppBecause",
+  "steps",
+  "requirements",
+  "agentSplit",
+  "ifBlocked",
+  "sources"
+ ],
+ "additionalProperties": false
+}"
+`;

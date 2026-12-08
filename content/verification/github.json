@@ -1,0 +1,76 @@
+[
+  {
+    "id": "v-github-01",
+    "guideSlug": "github",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://github.com/settings/developers and https://github.com/settings/applications/new through the project's SSRF-safe fetcher.",
+    "observed": "Both requests were redirected once to https://github.com/login?return_to=... (HTTP 200 on the sign-in page). The OAuth app form itself was not reachable without signing in.",
+    "outcome": "confirmed",
+    "note": "Reachability only: it shows the console sits behind sign-in, not what the form contains."
+  },
+  {
+    "id": "v-github-02",
+    "guideSlug": "github",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Create an OAuth App with a localhost callback and complete one authorize flow.",
+    "observed": "Not performed.",
+    "outcome": "could-not-verify",
+    "note": "Needs the owner's signed-in personal GitHub account. Left for the owner. Test app to be deleted afterwards."
+  },
+  {
+    "id": "v-github-c1",
+    "guideSlug": "github",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/steps/2/detail",
+    "outcome": "corrected",
+    "sourceUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "before": "Draft hypothesis: a GitHub OAuth App accepts one callback URL.",
+    "after": "The docs say you can enter up to 10 callback URLs.",
+    "note": "Corrected in the guide's step 3."
+  },
+  {
+    "id": "v-github-c2",
+    "guideSlug": "github",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/6/detail",
+    "outcome": "corrected",
+    "sourceUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "before": "Draft hypothesis: GitHub OAuth App tokens may not expire by default.",
+    "after": "Expiring tokens (8 hours, with a refresh token) are enabled by default when available, and new apps from 2027-01-05 can only use expiring tokens.",
+    "note": "Corrected in step 4 and the token-lifetime requirement."
+  },
+  {
+    "id": "v-github-c3",
+    "guideSlug": "github",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/3/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+    "note": "Re-read the page: members request owner approval; unapproved apps lose API access to private organization resources."
+  },
+  {
+    "id": "v-github-c4",
+    "guideSlug": "github",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/5/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+    "note": "Re-read the page: OAuth app requests count towards the user's personal 5,000 per hour. Higher limits apply for Enterprise Cloud owned or approved apps and are not in the guide."
+  },
+  {
+    "id": "v-github-c5",
+    "guideSlug": "github",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/1/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "note": "A date-bound notice found while re-reading; added to the guide."
+  }
+]

@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "kind": "curated",
+  "slug": "slack",
+  "app": {
+    "name": "Slack",
+    "docsUrl": "https://docs.slack.dev/authentication/installing-with-oauth/"
+  },
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "tier": {
+    "level": 2,
+    "label": "Self-serve plus review",
+    "rationale": "Tier 2 because an app installs through OAuth without a review, while the Slack Marketplace listing adds a review of up to 10 business days plus up to 10 weeks (approvalWait)."
+  },
+  "headline": "Creating and installing an app is self-serve, and a manifest makes it quick. Listing in the Slack Marketplace adds a review that can take weeks.",
+  "timeToFirstToken": {
+    "value": {
+      "minMinutes": null,
+      "maxMinutes": null,
+      "text": "Not documented by the provider. Expect minutes with a manifest in a development workspace."
+    },
+    "evidence": {
+      "tag": "unverified",
+      "note": "No provider source gives a time, and the agent could not complete a setup attempt without a signed-in personal account. The wording is an estimate from the number of steps, not a measurement."
+    }
+  },
+  "approvalWait": {
+    "value": {
+      "required": "for-public-distribution",
+      "minDays": null,
+      "maxDays": 70,
+      "text": "Marketplace only: up to 10 business days for the preliminary review, then up to 10 weeks for the functional review of a new submission."
+    },
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s2",
+          "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "needOwnAppBecause": [
+    {
+      "value": "Composio recommends your own developer app for production use with many users and granular control over scopes.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s9",
+            "quote": "We recommend using your own developer app for the OAuth2 scheme as it is more suited for production usage with many users and more granular control over scopes."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Write an app manifest",
+      "detail": "A manifest is a YAML or JSON bundle that describes the app, so you can create and reuse apps.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "Manifests are YAML or JSON-formatted configurations bundles for Slack apps."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Create the app from the manifest in a development workspace",
+      "detail": "Paste the manifest, pick a development workspace and continue.",
+      "actor": "you",
+      "why": "Needs your Slack login and a workspace you control.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s6",
+            "quote": "Paste your manifest configuration in the input field provided, pick a development workspace, and click Next."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 3,
+      "title": "Set scopes and an HTTPS redirect URL",
+      "detail": "List the smallest set of scopes you need. The redirect URL must be HTTPS.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "The redirect_uri must use HTTPS."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Send users to the authorize URL",
+      "detail": "Redirect users to Slack's OAuth v2 authorize endpoint with your client ID and scopes.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Exchange the temporary code for a token",
+      "detail": "Slack sends a temporary code to your redirect URL. Exchange it for an access token.",
+      "actor": "agent",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "exchanging a temporary authorization code for an access token"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 6,
+      "title": "Test the install on a workspace that is not your development workspace",
+      "detail": "Run installation and use as a brand-new customer would before any Marketplace submission.",
+      "actor": "you",
+      "why": "Needs a second workspace and a human to run through onboarding.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "on a workspace that is not your development workspace"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "n": 7,
+      "title": "Submit to the Slack Marketplace only if you need a listing",
+      "detail": "Submissions that are not ready are returned.",
+      "actor": "you",
+      "why": "A Slack review team decides.",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "We will return submissions that are not ready for review."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "category": "app-review",
+      "title": "Marketplace review takes weeks",
+      "detail": "Preliminary review up to 10 business days, then functional review up to 10 weeks for new submissions.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "other",
+      "title": "Marketplace needs 10 or more active workspaces",
+      "detail": "Apps installed on fewer than 10 active workspaces, with fewer than 20 monthly active users, are not accepted for listing. Active means used in the past 28 days.",
+      "severity": "blocker",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "are installed on less than 10 active workspaces and have less than 20 monthly active users."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "redirect-uri",
+      "title": "Redirect URL must be HTTPS",
+      "detail": "Plain HTTP redirect URLs are not accepted.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "The redirect_uri must use HTTPS."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "scopes",
+      "title": "Scopes are additive per token",
+      "detail": "You cannot remove scopes from a token without revoking it.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "There is no way to remove scopes from an existing token without revoking it entirely."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "scopes",
+      "title": "Request the least permissive scopes",
+      "detail": "Marketplace review looks at scope minimization.",
+      "severity": "slow",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s3",
+            "quote": "Focus on requesting the smallest number of least permissive scopes you can while still providing a good experience."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "rate-limit",
+      "title": "Per-method, per-workspace limits",
+      "detail": "For example chat.postMessage allows about one message per second per channel.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s4",
+            "quote": "chat.postMessage generally allows posting one message per second per channel, while also maintaining a workspace-wide limit."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "token-lifetime",
+      "title": "Tokens do not expire unless you opt into rotation",
+      "detail": "With token rotation the access token expires every 12 hours and you must rotate it.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s5",
+            "quote": "Without token rotation, the access token never expires. With token rotation, it expires every 12 hours."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "category": "paid-plan",
+      "title": "Reviewers need access to paid features",
+      "detail": "If your service needs a paid account, you give reviewers credentials.",
+      "severity": "minor",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "If a paid account is required for your service, you'll need to share login credentials with us for an account with the required level of access."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "agentSplit": {
+    "agentCanDo": [
+      {
+        "item": "Generate the app manifest and implement the OAuth redirect and token exchange.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s6",
+              "quote": "With a manifest, you can use a UI or an API to create an app with a pre-defined configuration, or adjust the configuration of existing apps."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Keep scope lists minimal and avoid mixing Sign in with Slack scopes with other scopes in one flow.",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s1",
+              "quote": "A scope conflict occurs when attempting to combine Sign in with Slack (SIWS) user scopes with non-Sign in with Slack scopes in the same OAuth flow"
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ],
+    "youMustDo": [
+      {
+        "item": "Sign in and create the app in a workspace you control.",
+        "reason": "login",
+        "evidence": {
+          "tag": "unverified",
+          "note": "The agent requested the app console and got an HTTP 200 shell that does not show whether a sign-in is required (see v-slack-01)."
+        }
+      },
+      {
+        "item": "Provide a test account with paid features to Marketplace reviewers if your service needs one.",
+        "reason": "payment",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s2",
+              "quote": "If a paid account is required for your service, you'll need to share login credentials with us for an account with the required level of access."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      },
+      {
+        "item": "Submit the app and wait for the Marketplace review.",
+        "reason": "human-review",
+        "evidence": {
+          "tag": "documented",
+          "sources": [
+            {
+              "sourceId": "s2",
+              "quote": "We will return submissions that are not ready for review."
+            }
+          ],
+          "checkedAt": "2026-12-08"
+        }
+      }
+    ]
+  },
+  "ifBlocked": [
+    {
+      "symptom": "Marketplace submission returned",
+      "action": "Fix the listed issues and test the app as a new customer on a non-development workspace before resubmitting.",
+      "link": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s2",
+            "quote": "We will return submissions that are not ready for review."
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    },
+    {
+      "symptom": "OAuth fails with a scope conflict",
+      "action": "Request Sign in with Slack user scopes in a separate OAuth flow from other scopes.",
+      "link": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "evidence": {
+        "tag": "documented",
+        "sources": [
+          {
+            "sourceId": "s1",
+            "quote": "A scope conflict occurs when attempting to combine Sign in with Slack (SIWS) user scopes with non-Sign in with Slack scopes in the same OAuth flow"
+          }
+        ],
+        "checkedAt": "2026-12-08"
+      }
+    }
+  ],
+  "composioStep": {
+    "text": "Register the Composio callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your Slack OAuth app, then add the client ID and secret to a Composio auth config with \"Use your own developer credentials\" switched on.",
+    "link": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+    "evidence": {
+      "tag": "documented",
+      "sources": [
+        {
+          "sourceId": "s9",
+          "quote": "make sure to configure the Authorized Redirect URI to point to the Composio callback URL below"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "title": "Slack Docs: Installing with OAuth",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s2",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "title": "Slack Docs: Marketplace review guide",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s3",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+      "title": "Slack Docs: Marketplace app guidelines and requirements",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s4",
+      "url": "https://docs.slack.dev/apis/web-api/rate-limits/",
+      "title": "Slack Docs: Rate limits",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s5",
+      "url": "https://docs.slack.dev/authentication/using-token-rotation/",
+      "title": "Slack Docs: Using token rotation",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s6",
+      "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+      "title": "Slack Docs: Configuring apps with app manifests",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.slack.dev",
+      "official": "allowlist"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs",
+      "title": "Composio: Custom Auth Configs",
+      "fetchedAt": "2026-12-08T00:00:00.000Z",
+      "host": "docs.composio.dev",
+      "official": "allowlist"
+    }
+  ],
+  "probes": [],
+  "disclaimer": "Hand-curated from the provider's official documentation. documented means a verbatim quote exists on the linked page, not that the quote proves the claim. tested means an agent attempted it and the log says what was seen.",
+  "checkedAt": "2026-12-08"
+}

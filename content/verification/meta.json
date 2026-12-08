@@ -1,0 +1,22 @@
+[
+  {
+    "id": "v-meta-01",
+    "guideSlug": "meta",
+    "kind": "setup-attempt",
+    "date": "2026-12-08",
+    "action": "Agent (no login) requested https://developers.facebook.com/apps/.",
+    "observed": "HTTP 200 with no redirect on a client-rendered page, so sign-in could not be observed.",
+    "outcome": "could-not-verify",
+    "note": "Reachability only. A Meta developer account is needed and review steps need real app traffic."
+  },
+  {
+    "id": "v-meta-c1",
+    "guideSlug": "meta",
+    "kind": "claim-check",
+    "date": "2026-12-08",
+    "claimRef": "/requirements/2/detail",
+    "outcome": "confirmed",
+    "sourceUrl": "https://developers.facebook.com/documentation/instagram-platform/overview",
+    "note": "Matches the draft hypothesis for Instagram Advanced Access. The generic Facebook Login pages describe App Review per permission and Business Verification as a separate process."
+  }
+]
