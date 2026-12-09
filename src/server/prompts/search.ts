@@ -1,4 +1,4 @@
-import type { SearchSubject } from "../providers/search";
+import type { SearchSubject } from "../providers/search.js";
 
 export function searchPrompt(subject: SearchSubject): string {
   const who = subject.host ? `the app at ${subject.host}` : `the app named "${(subject.name ?? "").slice(0, 100)}"`;

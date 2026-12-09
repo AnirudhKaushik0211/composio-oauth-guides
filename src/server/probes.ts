@@ -1,5 +1,5 @@
-import type { Probe } from "../shared/guide";
-import { BlockedTargetError, DnsError, type Fetcher } from "./safeFetch";
+import type { Probe } from "../shared/guide.js";
+import { BlockedTargetError, DnsError, type Fetcher } from "./safeFetch.js";
 
 export const CONSOLE_RE = /\/(console|dashboard|my-?apps|developer-settings|apps)(\/|$|\?)/i;
 const SIGNIN_RE = /(login|log-in|signin|sign-in|sso|accounts\.|\/auth)/i;

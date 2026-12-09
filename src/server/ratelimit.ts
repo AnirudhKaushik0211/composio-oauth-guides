@@ -1,9 +1,9 @@
 import { createHmac } from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import type { Config } from "./config";
-import { log } from "./logger";
-import { UpstashStore } from "./providers/upstash";
-import { HttpError } from "./validate";
+import type { Config } from "./config.js";
+import { log } from "./logger.js";
+import { UpstashStore } from "./providers/upstash.js";
+import { HttpError } from "./validate.js";
 
 export interface RateStore {
   /** Increment fixed-window counters (creating them with a TTL) and return the new values. */

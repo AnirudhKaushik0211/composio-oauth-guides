@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { allowedUrl } from "./allowed-url";
+import { allowedUrl } from "./allowed-url.js";
 
 // ---------- Evidence ----------
 export const TAGS = ["tested", "documented", "unverified"] as const;

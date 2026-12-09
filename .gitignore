@@ -10,3 +10,5 @@ public/content
 *.log
 coverage
 .cache
+
+.esm-check/

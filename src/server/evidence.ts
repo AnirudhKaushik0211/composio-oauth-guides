@@ -1,5 +1,5 @@
-import type { Evidence, ModelGuide, Probe, Source } from "../shared/guide";
-import { normalizeText, quoteMentionsTopic, TOPIC_KEYWORDS } from "./topic-keywords";
+import type { Evidence, ModelGuide, Probe, Source } from "../shared/guide.js";
+import { normalizeText, quoteMentionsTopic, TOPIC_KEYWORDS } from "./topic-keywords.js";
 
 export { normalizeText };
 

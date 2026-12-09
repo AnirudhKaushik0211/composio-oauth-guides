@@ -1,7 +1,7 @@
 import { parse as parseHost } from "tldts";
-import { allowlistProviders, normalizeName } from "./official-hosts";
-import type { Source } from "../shared/guide";
-import { registrableDomain } from "./validate";
+import { allowlistProviders, normalizeName } from "./official-hosts.js";
+import type { Source } from "../shared/guide.js";
+import { registrableDomain } from "./validate.js";
 
 export const LINK_DENY = new Set([
   "github.com", "gitlab.com", "x.com", "twitter.com", "linkedin.com", "facebook.com", "instagram.com",

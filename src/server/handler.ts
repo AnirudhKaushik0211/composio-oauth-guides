@@ -1,14 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { loadConfig, type Config } from "./config";
-import { log } from "./logger";
-import { runPipeline, type GenEvent } from "./pipeline";
-import { GeminiGroundedSearch, GeminiProvider } from "./providers/gemini";
-import type { LlmProvider } from "./providers/llm";
-import { createFixtureFetcher, MockLlmProvider, MockSearchProvider, mockLookup } from "./providers/mock";
-import type { SearchProvider } from "./providers/search";
-import { admit, MemoryStore, type RateStore } from "./ratelimit";
-import { BlockedTargetError, checkHostResolvable, createSafeFetch, DnsError, type Fetcher, type Lookup } from "./safeFetch";
-import { HttpError, originAllowed, parseQuery, readJsonBody, type ParsedQuery } from "./validate";
+import { loadConfig, type Config } from "./config.js";
+import { log } from "./logger.js";
+import { runPipeline, type GenEvent } from "./pipeline.js";
+import { GeminiGroundedSearch, GeminiProvider } from "./providers/gemini.js";
+import type { LlmProvider } from "./providers/llm.js";
+import { createFixtureFetcher, MockLlmProvider, MockSearchProvider, mockLookup } from "./providers/mock.js";
+import type { SearchProvider } from "./providers/search.js";
+import { admit, MemoryStore, type RateStore } from "./ratelimit.js";
+import { BlockedTargetError, checkHostResolvable, createSafeFetch, DnsError, type Fetcher, type Lookup } from "./safeFetch.js";
+import { HttpError, originAllowed, parseQuery, readJsonBody, type ParsedQuery } from "./validate.js";
 
 export interface HandlerDeps {
   cfg?: Config;

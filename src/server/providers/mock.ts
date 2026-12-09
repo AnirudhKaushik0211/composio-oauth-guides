@@ -1,13 +1,13 @@
 // Mock providers for MOCK_LLM=1: no key and no network. They read the fictional fixtures in /fixtures.
-import { FIXTURE_PAGES, fixtureHosts } from "../../../fixtures/pages";
-import { FIXTURE_SEARCH } from "../../../fixtures/search";
-import { numbersFromQuotes } from "../evidence";
-import { normalizeName } from "../official-hosts";
-import { DnsError, FetchBudgetError, type FetchOptions, type FetchResult, type Fetcher, type Lookup } from "../safeFetch";
-import { domainLabel } from "../sources";
-import { registrableDomain } from "../validate";
-import { ProviderError, type GenerateOptions, type LlmProvider } from "./llm";
-import type { SearchProvider, SearchResponse, SearchSubject } from "./search";
+import { FIXTURE_PAGES, fixtureHosts } from "../../../fixtures/pages.js";
+import { FIXTURE_SEARCH } from "../../../fixtures/search.js";
+import { numbersFromQuotes } from "../evidence.js";
+import { normalizeName } from "../official-hosts.js";
+import { DnsError, FetchBudgetError, type FetchOptions, type FetchResult, type Fetcher, type Lookup } from "../safeFetch.js";
+import { domainLabel } from "../sources.js";
+import { registrableDomain } from "../validate.js";
+import { ProviderError, type GenerateOptions, type LlmProvider } from "./llm.js";
+import type { SearchProvider, SearchResponse, SearchSubject } from "./search.js";
 
 export class MockSearchProvider implements SearchProvider {
   readonly id = "mock" as const;

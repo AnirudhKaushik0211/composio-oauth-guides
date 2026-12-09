@@ -1,8 +1,8 @@
 // Gemini REST client (no SDK). The key goes only in the x-goog-api-key header, never in the URL, and is never logged.
-import { ProviderError, type GenerateOptions, type LlmProvider } from "./llm";
-import type { SearchProvider, SearchResponse, SearchSubject } from "./search";
-import { searchPrompt } from "../prompts/search";
-import { log } from "../logger";
+import { ProviderError, type GenerateOptions, type LlmProvider } from "./llm.js";
+import type { SearchProvider, SearchResponse, SearchSubject } from "./search.js";
+import { searchPrompt } from "../prompts/search.js";
+import { log } from "../logger.js";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 

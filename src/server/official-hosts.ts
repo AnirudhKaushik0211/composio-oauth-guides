@@ -1,4 +1,4 @@
-import { registrableDomain } from "./validate";
+import { registrableDomain } from "./validate.js";
 
 export interface AllowlistEntry {
   host: string;

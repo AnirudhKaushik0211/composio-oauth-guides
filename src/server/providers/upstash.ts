@@ -1,5 +1,5 @@
 // Upstash Redis REST client. Calls only the fixed host from UPSTASH_REDIS_REST_URL (server env), never a user-supplied URL.
-import type { RateStore } from "../ratelimit";
+import type { RateStore } from "../ratelimit.js";
 
 export class UpstashStore implements RateStore {
   constructor(

@@ -3,7 +3,7 @@
 import { lookup as dnsLookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { Agent, fetch as undiciFetch } from "undici";
-import { isBlockedHostname, isBlockedIp } from "./ipguard";
+import { isBlockedHostname, isBlockedIp } from "./ipguard.js";
 
 export const MAX_BODY = 1024 * 1024; // 1 MB of decoded bytes
 export const MAX_HOPS = 4;

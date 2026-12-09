@@ -9,10 +9,11 @@
     "dev": "npm run content && vite",
     "build": "npm run content && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && npm run check:esm",
     "lint": "eslint .",
     "check:quotes": "tsx scripts/check-quotes.ts",
     "check:secrets": "tsx scripts/check-secrets.ts",
+    "check:esm": "node scripts/check-esm.mjs",
     "research": "tsx scripts/research.ts",
     "peek": "tsx scripts/peek.ts",
     "smoke:browser": "tsx scripts/smoke-browser.ts"

@@ -1,4 +1,4 @@
-import type { Probe } from "../../shared/guide";
+import type { Probe } from "../../shared/guide.js";
 
 export interface PromptSource {
   id: string;

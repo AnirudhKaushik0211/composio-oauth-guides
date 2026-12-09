@@ -1,19 +1,19 @@
 import { z } from "zod";
-import type { Guide, Probe, Source } from "../shared/guide";
-import { ModelGuideSchema } from "../shared/guide";
-import type { Config } from "./config";
-import { applyEvidenceRules, type EvSource } from "./evidence";
-import { extractFullText, extractLinks, extractTitle, keywordWindows, sha256 } from "./extract";
-import { finalizeGuide, notEnoughDocsModel } from "./finalize";
-import { allowlistProviders, normalizeName, providerForHost, providerForName } from "./official-hosts";
-import { CONSOLE_RE, runProbes } from "./probes";
-import { ProviderError, type LlmProvider } from "./providers/llm";
-import type { SearchProvider, SearchResult } from "./providers/search";
-import { synthesizePrompt, sanitizeForPrompt } from "./prompts/synthesize";
-import { FetchBudgetError, type FetchResult, type Fetcher } from "./safeFetch";
-import { classifyUrl, linkedDomains, subjectDomainsForName, type Subject } from "./sources";
-import { registrableDomain, type ParsedQuery } from "./validate";
-import { log } from "./logger";
+import type { Guide, Probe, Source } from "../shared/guide.js";
+import { ModelGuideSchema } from "../shared/guide.js";
+import type { Config } from "./config.js";
+import { applyEvidenceRules, type EvSource } from "./evidence.js";
+import { extractFullText, extractLinks, extractTitle, keywordWindows, sha256 } from "./extract.js";
+import { finalizeGuide, notEnoughDocsModel } from "./finalize.js";
+import { allowlistProviders, normalizeName, providerForHost, providerForName } from "./official-hosts.js";
+import { CONSOLE_RE, runProbes } from "./probes.js";
+import { ProviderError, type LlmProvider } from "./providers/llm.js";
+import type { SearchProvider, SearchResult } from "./providers/search.js";
+import { synthesizePrompt, sanitizeForPrompt } from "./prompts/synthesize.js";
+import { FetchBudgetError, type FetchResult, type Fetcher } from "./safeFetch.js";
+import { classifyUrl, linkedDomains, subjectDomainsForName, type Subject } from "./sources.js";
+import { registrableDomain, type ParsedQuery } from "./validate.js";
+import { log } from "./logger.js";
 
 export type GenEvent =
   | { type: "progress"; step: "resolve" | "search" | "redirects" | "fetch" | "probe" | "write" | "verify"; message: string }

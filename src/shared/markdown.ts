@@ -1,5 +1,5 @@
-import { allowedUrl } from "./allowed-url";
-import { TIER_LABELS, type Evidence, type Guide } from "./guide";
+import { allowedUrl } from "./allowed-url.js";
+import { TIER_LABELS, type Evidence, type Guide } from "./guide.js";
 
 /** Escape text for inline Markdown: link syntax, code, emphasis markers and anything that looks like HTML. */
 export function escapeMd(s: string): string {

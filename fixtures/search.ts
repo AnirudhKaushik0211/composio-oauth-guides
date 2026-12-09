@@ -1,4 +1,4 @@
-import type { SearchResult } from "../src/server/providers/search";
+import type { SearchResult } from "../src/server/providers/search.js";
 
 /** Mock grounding results, keyed by the normalized app name or the typed domain label. `fail` simulates a provider failure. */
 export const FIXTURE_SEARCH: Record<string, { results: SearchResult[] } | { fail: "rate" | "empty" | "auth" }> = {
