@@ -5,13 +5,15 @@ Nothing here contains a key. Fill in after creating a Gemini key in Google AI St
 ## Step 0: Gemini free tier (owner, about 15 minutes)
 
 - [ ] Text models available on the free tier: ______
-- [ ] Which show free Google Search grounding on the pricing page, and RPD: ______ (the design read Flash-Lite as 500 RPD on 2026-12-08)
+- [ ] Which show free Google Search grounding on the pricing page, and RPD: ______ (the design read Flash-Lite as 500 RPD; measured on 2026-12-08: no free grounding quota, see below)
 - [ ] RPM per model (AI Studio rate-limit view): ______. Set `GENERATIONS_PER_MIN` so 3 x value <= RPM.
 - [ ] One real grounded call resolves its `vertexaisearch.cloud.google.com` links to real pages: ______
 - [ ] Free-tier content may be used to improve Google products (stated in the UI).
 - [ ] Upstash free-tier command and storage limits: ______
 
-If grounding is unavailable the no-search path is the default: URL queries work fully, name-only queries try `<name>.com/.io/.dev` and otherwise ask for the website.
+Measured 2026-12-08 (new personal key, `AQ.` format, `x-goog-api-key` header): `gemini-2.5-flash-lite` returns 404 "no longer available to new users"; `gemini-3.5-flash-lite` plain calls work; `gemini-3.5-flash-lite` with `google_search` returns 429 `RESOURCE_EXHAUSTED` on the first call (no free-tier grounding quota). Models available to the key include `gemini-flash-lite-latest`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-3.5-flash`.
+Recommended Vercel env: `GEMINI_SEARCH_MODEL=gemini-3.5-flash-lite`, `GEMINI_SYNTH_MODEL=gemini-3.5-flash-lite`, `SEARCH_GROUNDING=off`. Consequence: unfamiliar-app guides rely on the provider's own pages, so more claims may be `unverified`.
+`SEARCH_GROUNDING=off` (default) never sends the `google_search` tool. With `on`, a grounding 429 or 4xx falls back to the no-search path with a progress note. The no-search path is the default: URL queries work fully, name-only queries try `<name>.com/.io/.dev` and otherwise ask for the website.
 
 ## First deploy
 

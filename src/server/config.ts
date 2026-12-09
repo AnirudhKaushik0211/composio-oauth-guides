@@ -7,6 +7,8 @@ export interface Config {
   geminiKey: string | undefined;
   searchModel: string;
   synthModel: string;
+  /** SEARCH_GROUNDING=on enables the google_search tool. Anything else (default) means the no-search path only. */
+  searchGrounding: boolean;
   rateLimitSalt: string | undefined;
   upstashUrl: string | undefined;
   upstashToken: string | undefined;
@@ -37,8 +39,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     onVercel: Boolean(env.VERCEL_ENV),
     vercelEnv: env.VERCEL_ENV || undefined,
     geminiKey: env.GEMINI_API_KEY || undefined,
-    searchModel: env.GEMINI_SEARCH_MODEL || "gemini-2.5-flash-lite",
-    synthModel: env.GEMINI_SYNTH_MODEL || "gemini-2.5-flash-lite",
+    searchModel: env.GEMINI_SEARCH_MODEL || "gemini-3.5-flash-lite",
+    synthModel: env.GEMINI_SYNTH_MODEL || "gemini-3.5-flash-lite",
+    searchGrounding: env.SEARCH_GROUNDING === "on",
     rateLimitSalt: env.RATE_LIMIT_SALT || undefined,
     upstashUrl: env.UPSTASH_REDIS_REST_URL || undefined,
     upstashToken: env.UPSTASH_REDIS_REST_TOKEN || undefined,

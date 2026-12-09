@@ -2,10 +2,16 @@
 import { ProviderError, type GenerateOptions, type LlmProvider } from "./llm";
 import type { SearchProvider, SearchResponse, SearchSubject } from "./search";
 import { searchPrompt } from "../prompts/search";
+import { log } from "../logger";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
-function classify(status: number): ProviderError {
+function classify(status: number, model: string): ProviderError {
+  if (status === 404) {
+    // Server log only. The user sees a generic message and the upstream body is never forwarded.
+    log("error", "gemini model not available (404); set GEMINI_SEARCH_MODEL / GEMINI_SYNTH_MODEL to a model the key can use", { model });
+    return new ProviderError("model-unavailable");
+  }
   if (status === 429) return new ProviderError("rate");
   if (status === 401 || status === 403) return new ProviderError("auth");
   if (status >= 500) return new ProviderError("server");
@@ -26,7 +32,7 @@ async function call(model: string, key: string, body: unknown, opts: GenerateOpt
   } catch {
     throw new ProviderError("timeout");
   }
-  if (!res.ok) throw classify(res.status);
+  if (!res.ok) throw classify(res.status, model);
   try {
     return await res.json();
   } catch {

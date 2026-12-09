@@ -92,24 +92,33 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
     // ---------------- 2. search ----------------
     let results: SearchResult[] = [];
     let usedGrounding = false;
-    if (deps.search) {
+    const searchProvider0 = cfg.searchGrounding ? deps.search : null;
+    if (searchProvider0) {
       try {
-        const r = await guard(deps.search.search({ name, host: typedHost }, { timeoutMs: Math.min(12000, remaining()), signal }));
+        const r = await guard(searchProvider0.search({ name, host: typedHost }, { timeoutMs: Math.min(12000, remaining()), signal }));
         results = r.results;
         usedGrounding = true;
         yield { type: "progress", step: "search", message: `Search found ${results.length} candidate pages` };
       } catch (e) {
         if (e instanceof DeadlineError) throw e;
-        if (e instanceof ProviderError && e.kind === "auth") {
+        if (e instanceof ProviderError && (e.kind === "auth" || e.kind === "model-unavailable")) {
           log("error", "search provider rejected credentials");
           yield { type: "error", code: "UPSTREAM", message: "Generator is unavailable" };
           return;
         }
         log("warn", "search unavailable", { kind: e instanceof ProviderError ? e.kind : "error" });
-        yield { type: "progress", step: "search", message: "Search is unavailable, falling back to the app's own homepage and docs addresses" };
+        // A grounding failure (quota 429, or a 4xx saying grounding is unsupported) is not the app's own rate limiter and is not shown as a rate-limit error.
+        const quota = e instanceof ProviderError && (e.kind === "rate" || e.kind === "bad-request");
+        yield {
+          type: "progress",
+          step: "search",
+          message: quota
+            ? "Web search grounding is not available on this key, using the app's own homepage and docs pages (some claims may stay unverified)"
+            : "Search is unavailable, falling back to the app's own homepage and docs addresses",
+        };
       }
     } else {
-      yield { type: "progress", step: "search", message: "No search provider configured, using the app's own homepage and docs addresses" };
+      yield { type: "progress", step: "search", message: cfg.searchGrounding ? "No search provider configured, using the app's own homepage and docs addresses" : "Web search is off, using the app's own homepage and docs addresses" };
     }
 
     // ---------------- 3. redirect resolution ----------------
@@ -315,7 +324,7 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
             return;
           }
           log("warn", "synthesis failed", { kind: e.kind });
-          yield { type: "error", code: "UPSTREAM", message: e.kind === "auth" ? "Generator is unavailable" : "Could not produce a valid guide, try again" };
+          yield { type: "error", code: "UPSTREAM", message: (e.kind === "auth" || e.kind === "model-unavailable") ? "Generator is unavailable" : "Could not produce a valid guide, try again" };
           return;
         }
         throw e;

@@ -1,5 +1,5 @@
 import { createServer, request, type Server } from "node:http";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../src/server/config";
 import { finalizeGuide, trimToCap, guideBytes } from "../src/server/finalize";
 import { handleGenerate } from "../src/server/handler";
@@ -7,11 +7,12 @@ import { runPipeline, type GenEvent } from "../src/server/pipeline";
 import { ProviderError, type LlmProvider } from "../src/server/providers/llm";
 import { createFixtureFetcher, MockLlmProvider, MockSearchProvider, buildMockModelGuide } from "../src/server/providers/mock";
 import { MemoryStore, resetConcurrency } from "../src/server/ratelimit";
+import { setLogSink } from "../src/server/logger";
 import { parseQuery } from "../src/server/validate";
 import { MAX_GUIDE_BYTES, GuideSchema, ModelGuideSchema, type Guide } from "../src/shared/guide";
 import { sampleGuide, parseNdjson } from "./helpers";
 
-const mockCfg = (env: Record<string, string> = {}) => loadConfig({ MOCK_LLM: "1", ...env } as any);
+const mockCfg = (env: Record<string, string> = {}) => loadConfig({ MOCK_LLM: "1", SEARCH_GROUNDING: "on", ...env } as any);
 
 async function collect(query: string, over: Record<string, any> = {}): Promise<GenEvent[]> {
   const cfg = over.cfg ?? mockCfg();
@@ -80,7 +81,7 @@ describe("mock-mode generation, end to end through the pipeline", () => {
     const g = result(evs)!;
     expect(g.generation?.searchProvider).toBe("none");
     expect(g.app.website).toBe("https://quillo.io/");
-    expect(evs.some((e: any) => e.type === "progress" && /unavailable/.test(e.message))).toBe(true);
+    expect(evs.some((e: any) => e.type === "progress" && /not available on this key/.test(e.message))).toBe(true);
   });
 
   it("redirect resolution yielding nothing uses the no-search candidates", async () => {
@@ -312,5 +313,58 @@ describe("HTTP handler (in-process server on 127.0.0.1)", () => {
   it("never echoes the key or resolved IPs in errors", async () => {
     const r = await post(JSON.stringify({ query: "http://127.0.0.1" }));
     expect(r.text).not.toMatch(/127\.0\.0\.1/);
+  });
+});
+
+describe("search grounding switch and Gemini error mapping", () => {
+  it("SEARCH_GROUNDING defaults to off and the model defaults are gemini-3.5-flash-lite", () => {
+    const c = loadConfig({} as any);
+    expect(c.searchGrounding).toBe(false);
+    expect(c.searchModel).toBe("gemini-3.5-flash-lite");
+    expect(c.synthModel).toBe("gemini-3.5-flash-lite");
+    expect(loadConfig({ SEARCH_GROUNDING: "on" } as any).searchGrounding).toBe(true);
+  });
+  it("SEARCH_GROUNDING=off never calls the search provider and uses the no-search path", async () => {
+    let calls = 0;
+    const search = { id: "mock" as const, search: async () => { calls++; throw new Error("must not be called"); } };
+    const evs = await collect("zorbly.com", { cfg: mockCfg({ SEARCH_GROUNDING: "off" }), search });
+    expect(calls).toBe(0);
+    expect(result(evs)!.generation?.searchProvider).toBe("none");
+  });
+  it("the synthesis request never contains the google_search tool", async () => {
+    const bodies: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_u: any, init: any) => (bodies.push(String(init.body)), new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }), { status: 200 }))));
+    try {
+      const { GeminiProvider } = await import("../src/server/providers/gemini");
+      await new GeminiProvider("k", "gemini-3.5-flash-lite").generateJson("p", {}, { timeoutMs: 1000 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(bodies.length).toBe(1);
+    expect(bodies[0]).not.toContain("google_search");
+  });
+  it("SEARCH_GROUNDING=on with a grounding 429 falls back with a note, not a rate-limit error", async () => {
+    const evs = await collect("Quillo");
+    expect(error(evs)).toBeUndefined();
+    expect(result(evs)!.generation?.searchProvider).toBe("none");
+    expect(evs.some((e: any) => e.type === "progress" && e.step === "search" && /not available on this key/.test(e.message))).toBe(true);
+  });
+  it("a 404 model-not-available is logged server-side and surfaces only a generic message", async () => {
+    const lines: string[] = [];
+    setLogSink((l) => lines.push(l));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: 404, message: "This model models/x is no longer available to new users", status: "NOT_FOUND" } }), { status: 404 })));
+    try {
+      const { GeminiProvider } = await import("../src/server/providers/gemini");
+      const err: any = await new GeminiProvider("AQ.secretkeyvalue", "gemini-2.5-flash-lite").generateJson("p", {}, { timeoutMs: 1000 }).catch((e) => e as any);
+      expect(err).toMatchObject({ kind: "model-unavailable" });
+      expect(String(err.message)).not.toContain("secretkeyvalue");
+      expect(lines.join("\n")).toMatch(/model not available/);
+      expect(lines.join("\n")).not.toContain("secretkeyvalue");
+      const llm: LlmProvider = { generateJson: async () => { throw err; } };
+      expect(error(await collect("Zorbly CRM", { llm }))).toMatchObject({ code: "UPSTREAM", message: "Generator is unavailable" });
+    } finally {
+      vi.unstubAllGlobals();
+      setLogSink((l) => process.stderr.write(l + "\n"));
+    }
   });
 });

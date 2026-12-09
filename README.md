@@ -21,14 +21,14 @@ Other commands: `npm test`, `npm run lint`, `npm run build`, `npm run check:quot
 
 ## Real generation and deployment (Vercel Hobby)
 
-Static frontend plus one serverless function, `api/generate.ts`. Environment variables are set in the Vercel dashboard and read only in `src/server/config.ts`: `GEMINI_API_KEY`, `RATE_LIMIT_SALT` (16+ random bytes), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, optional `GEMINI_SEARCH_MODEL`, `GEMINI_SYNTH_MODEL`, `GENERATIONS_PER_MIN`, `GLOBAL_DEADLINE_MS`, `GENERATOR_DISABLED=1` (kill switch). See `.env.example` and `docs/provider-notes.md` for the owner checklist. The library works without any of them: set `GENERATOR_DISABLED=1` to ship the library alone.
+Static frontend plus one serverless function, `api/generate.ts`. Environment variables are set in the Vercel dashboard and read only in `src/server/config.ts`: `GEMINI_API_KEY`, `RATE_LIMIT_SALT` (16+ random bytes), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, optional `GEMINI_SEARCH_MODEL`, `GEMINI_SYNTH_MODEL` (both default to `gemini-3.5-flash-lite`), `SEARCH_GROUNDING` (`off` by default, or `on`), `GENERATIONS_PER_MIN`, `GLOBAL_DEADLINE_MS`, `GENERATOR_DISABLED=1` (kill switch). See `.env.example` and `docs/provider-notes.md` for the owner checklist. The library works without any of them: set `GENERATOR_DISABLED=1` to ship the library alone.
 
 ## Key product decisions
 
 - **Evidence tags are assigned by code, not by the model.** The model proposes a claim with a source id and a verbatim quote. Code keeps `documented` only if the quote exists on a fetched page from an acceptable source, mentions the claim's topic, and any number in a time or wait claim appears in the quote. `tested` needs a recorded probe or a logged setup attempt. Everything else is `unverified`. `documented` proves a quote is present, not that it supports the claim.
 - **Honest unknowns.** If a provider does not state a time, the guide says so and the tag is `unverified`. No number is invented. Time to first token is unverified in all six curated guides because no provider documents it and no signed-in attempt was run.
 - **Official sources are an exact-host allowlist** bound to the guide's provider (`src/server/official-hosts.ts`). For unfamiliar apps, pages on the app's own domain or linked from its homepage count as sources, but the page then says "we cannot confirm this is the provider's official documentation".
-- **Fixed two-call pipeline, not a free tool loop.** Search (Gemini grounding, falling back to the app's homepage and common docs paths), SSRF-safe fetch, read-only probes, one synthesis call, code verification. Cheaper on free-tier quota and easier to time-box and secure.
+- **Fixed two-call pipeline, not a free tool loop.** Search (optional Gemini grounding when `SEARCH_GROUNDING=on`; otherwise, and on any grounding 429 or 4xx, the app's homepage and common docs paths), SSRF-safe fetch, read-only probes, one synthesis call, code verification. Cheaper on free-tier quota and easier to time-box and secure.
 - **Sharing.** Curated guides have stable URLs (`/g/github`). Generated guides are shared as Markdown (copy or download). There are no stored permalinks, so strangers cannot persist text on this domain.
 - **Six apps across three tiers:** GitHub and Notion (tier 1), Slack and HubSpot (tier 2), Google and Meta (tier 3).
 
@@ -59,3 +59,13 @@ See `/verification` in the app or `content/verification/*.json`. Summary: 19 cla
 ## Pre-submit checklist
 
 `npm test`, `npm run lint`, `npm run check:quotes`, `npm run check:secrets`, `npm run build`, smoke-generate one library app and one unfamiliar app on the deployed site, confirm the rate-limit message, set `GENERATOR_DISABLED=1`, redeploy and confirm the paused message.
+
+## Gemini free tier: measured facts (2026-12-08)
+Measured with a brand-new personal Gemini API key (new format, starts with AQ., 53 characters, sent in the x-goog-api-key header):
+- gemini-2.5-flash-lite returns HTTP 404: "no longer available to new users", pointing to gemini-3.5-flash-lite.
+- gemini-3.5-flash-lite plain generateContent works.
+- gemini-3.5-flash-lite with 	ools: [{ google_search: {} }] returns HTTP 429 RESOURCE_EXHAUSTED on the first call. There is no free-tier grounding quota.
+
+Recommended Vercel env: GEMINI_SEARCH_MODEL=gemini-3.5-flash-lite, GEMINI_SYNTH_MODEL=gemini-3.5-flash-lite, SEARCH_GROUNDING=off.
+
+Consequence: with grounding off, guides for unfamiliar apps rely on the app's homepage and the provider's own docs pages, so more claims may be tagged `unverified`. The curated library is unaffected. With SEARCH_GROUNDING=on, a grounding 429 or "grounding not supported" 4xx falls back to the same path for that generation and shows a short progress note; it is not shown as a rate-limit error (that message is reserved for the app's own limiter). A 404 "model not available" is logged server-side and shown to the user only as "Generator is unavailable".
