@@ -30,6 +30,7 @@ export async function runProbes(inp: ProbeInput): Promise<Probe[]> {
   const at = inp.now.toISOString();
   let n = 0;
   const push = (kind: Probe["kind"], url: string, result: string, status?: number) => {
+    if (url.length > 500) return; // ProbeSchema caps url at 500; long console redirects would fail the whole guide
     if (out.length < 10) out.push({ id: `p${++n}`, kind, url, result, ...(status !== undefined ? { status } : {}), at });
   };
 
@@ -75,7 +76,7 @@ export async function runProbes(inp: ProbeInput): Promise<Probe[]> {
   out.sort((a, b) => order[a.kind] - order[b.kind] || a.url.localeCompare(b.url));
   out.forEach((p, i) => (p.id = `p${i + 1}`));
   for (const pg of inp.pages.slice(0, 2)) {
-    if (out.length < 10) out.push({ id: `p${out.length + 1}`, kind: "page-reachable", url: pg.url, result: `status ${pg.status}`, status: pg.status, at });
+    if (out.length < 10 && pg.url.length <= 500) out.push({ id: `p${out.length + 1}`, kind: "page-reachable", url: pg.url, result: `status ${pg.status}`, status: pg.status, at });
   }
   return out;
 }
