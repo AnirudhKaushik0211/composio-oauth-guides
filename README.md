@@ -1,5 +1,12 @@
 # OAuth app guides
 
+**Live site:** https://composio-oauth-guides-two.vercel.app/
+
+**Source:** https://github.com/AnirudhKaushik0211/composio-oauth-guides
+
+Start here: the guide library on the home page, the verification log at `/verification`, and the live generator (type an app name or website).
+
+
 Guides that tell a developer how hard it is to get a provider OAuth app ready, how long it takes, what can block approval, and what an agent can do versus where you take over. Every material claim carries an evidence tag. A live generator builds the same kind of guide for an app outside the library.
 
 This is a take-home for Composio's "APM Integrations" assignment. It is a focused slice, not 100 guides.
