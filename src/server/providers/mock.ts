@@ -190,6 +190,27 @@ export class MockLlmProvider implements LlmProvider {
   async generateJson(prompt: string, _schema: object, _opts: GenerateOptions): Promise<unknown> {
     const isRepair = prompt.includes("previous output failed validation");
     if (prompt.includes("[[INVALID_FIRST]]") && !isRepair) return { tier: "not an object" };
-    return buildMockModelGuide(prompt);
+    if (prompt.includes("[[INVALID_ALWAYS]]")) return { tier: "not an object" };
+    const g: any = buildMockModelGuide(prompt);
+    if (prompt.includes("[[SALVAGE]]")) {
+      // Unusable tier fails the whole schema; one requirement is well formed and quoted, one has a fabricated quote, one is malformed.
+      g.tier = "hard";
+      g.requirements.push(
+        { category: "other", title: "Invented", detail: "x", severity: "slow", evidence: { tag: "documented", sources: [{ sourceId: "s1", quote: "This sentence is not on any fetched page." }] } },
+        { category: "bogus", title: "Malformed", detail: "x", severity: "slow", evidence: { tag: "unverified", note: "n" } },
+      );
+    }
+    if (prompt.includes("[[DEVIATE]]")) {
+      // Plausible small-model slips: extra keys, long strings, wrong enum case, numbers as strings, one bad list item.
+      g.extra = "ignored";
+      g.headline = "H".repeat(260);
+      g.tier = { level: "2", rationale: "r", extra: 1 };
+      g.steps[0].actor = "You";
+      g.requirements[0].severity = "Blocker";
+      g.requirements.push({ category: "bogus", title: "Malformed", detail: "x", severity: "slow", evidence: { tag: "unverified", note: "n" } });
+      if (g.approvalWait.value.minDays !== null) g.approvalWait.value.minDays = String(g.approvalWait.value.minDays);
+      g.agentSplit.agentCanDo[0].evidence.note = "n".repeat(250);
+    }
+    return g;
   }
 }

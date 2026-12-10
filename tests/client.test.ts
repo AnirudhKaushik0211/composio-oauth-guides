@@ -158,3 +158,13 @@ describe("router", () => {
     expect(matchRoute("/s/abc")).toEqual({ name: "notfound" });
   });
 });
+
+describe("partial guide banner", () => {
+  it("renders the partial banner with the reason, and not for a normal guide", () => {
+    const g = sampleGuide({ status: "partial", statusReason: "The model's answer did not pass validation; showing only what the agent could confirm." });
+    const el = renderGuide(g);
+    expect(el.querySelector(".banner-partial")?.textContent).toContain("Partial guide.");
+    expect(el.querySelector(".banner-partial")?.textContent).toContain("did not pass validation");
+    expect(renderGuide(sampleGuide()).querySelector(".banner-partial")).toBeNull();
+  });
+});

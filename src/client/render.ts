@@ -1,4 +1,4 @@
-import { TIER_LABELS, type Evidence, type Guide, type VerificationEntry } from "../shared/guide";
+import { PARTIAL_REASON, TIER_LABELS, type Evidence, type Guide, type VerificationEntry } from "../shared/guide";
 import { h, safeLink } from "./h";
 
 export interface IndexEntry {
@@ -102,6 +102,9 @@ export function renderGuide(g: Guide, tools?: { onCopy(): void; onDownload(): vo
         g.generation?.searchProvider === "gemini-grounding" ? "web search grounding." : "none (the app's own homepage and common docs addresses).",
       ),
     );
+    if (g.status === "partial") {
+      root.append(h("div", { class: "banner banner-warn banner-partial", attrs: { role: "note" } }, h("strong", { text: "Partial guide. " }), g.statusReason ?? PARTIAL_REASON));
+    }
     const caveat = sourceCaveat(g);
     if (caveat) root.append(h("div", { class: "banner banner-warn", text: caveat }));
   } else {

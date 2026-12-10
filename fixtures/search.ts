@@ -19,6 +19,9 @@ export const FIXTURE_SEARCH: Record<string, { results: SearchResult[] } | { fail
   },
   quillo: { fail: "rate" },
   nonexistentapp: { fail: "rate" },
+  brokeo: { results: [{ url: "https://brokeo.com/docs/oauth", title: "Brokeo OAuth" }] },
+  halfly: { results: [{ url: "https://halfly.com/docs/oauth", title: "Halfly OAuth" }] },
+  devio: { results: [{ url: "https://devio.com/docs/oauth", title: "Devio OAuth" }] },
   wobbler: { results: [{ url: "https://wobbler.com/docs/oauth", title: "Wobbler OAuth" }] },
   emptyco: { results: [{ url: "https://emptyco.com/docs", title: "Emptyco docs" }] },
 };

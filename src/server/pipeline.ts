@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { Guide, Probe, Source } from "../shared/guide.js";
-import { ModelGuideSchema } from "../shared/guide.js";
+import { ModelGuideSchema, PARTIAL_REASON } from "../shared/guide.js";
+import { buildPartialModel } from "./partial.js";
+import { summarizeIssues, tolerantParse, type Candidate, type Issue } from "./tolerant.js";
 import type { Config } from "./config.js";
 import { applyEvidenceRules, type EvSource } from "./evidence.js";
 import { extractFullText, extractLinks, extractTitle, keywordWindows, sha256 } from "./extract.js";
@@ -296,25 +298,38 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
     yield { type: "progress", step: "write", message: "Writing the guide" };
     const schema = z.toJSONSchema(ModelGuideSchema);
     let prompt = synthesizePrompt({ appLabel, sources: promptSources, probes });
-    let retryUsed = false;
+    // Busy retries and schema repair are independent, one each, so a run makes at most 3 model calls.
+    let busyRetried = false;
     let repairUsed = false;
     let first = true;
+    let attempt = 0;
+    let invalidAttempts = 0;
     let parsed: z.infer<typeof ModelGuideSchema> | null = null;
+    let cand: Candidate | null = null;
+    const sourceIds = sources.map((s) => s.id);
+    const canAskAgain = () => cfg.allowRetry && remaining() >= cfg.retryMinRemainingMs;
     for (;;) {
       const timeoutMs = Math.max(1000, Math.min(30000, remaining() - (first ? 4000 : 5000)));
       first = false;
-      let raw: unknown;
+      attempt++;
+      let raw: unknown = null;
       try {
         raw = await guard(deps.llm.generateJson(prompt, schema, { timeoutMs, signal }));
       } catch (e) {
         if (e instanceof DeadlineError) throw e;
-        if (e instanceof ProviderError) {
-          if ((e.kind === "rate" || e.kind === "server") && cfg.allowRetry && !retryUsed && !repairUsed && remaining() >= cfg.retryMinRemainingMs) {
-            retryUsed = true;
-            yield { type: "progress", step: "write", message: "The model is busy, retrying once" };
-            await guard(new Promise((r) => setTimeout(r, 2000)));
-            continue;
-          }
+        if (!(e instanceof ProviderError)) throw e;
+        if ((e.kind === "rate" || e.kind === "server") && !busyRetried && canAskAgain()) {
+          busyRetried = true;
+          yield { type: "progress", step: "write", message: "The model is busy, retrying once" };
+          await guard(new Promise((r) => setTimeout(r, 2000)));
+          continue;
+        }
+        if (e.kind === "empty") {
+          raw = null; // unusable JSON: handled like an invalid answer below
+        } else if (invalidAttempts > 0 && e.kind !== "auth" && e.kind !== "model-unavailable") {
+          log("warn", "repair call failed, using partial guide", { kind: e.kind, attempt });
+          break;
+        } else {
           if (e.kind === "rate") {
             yield { type: "error", code: "BUSY", message: "Busy, try again in a minute", retryAfterSec: 60 };
             return;
@@ -327,29 +342,45 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
           yield { type: "error", code: "UPSTREAM", message: (e.kind === "auth" || e.kind === "model-unavailable") ? "Generator is unavailable" : "Could not produce a valid guide, try again" };
           return;
         }
-        throw e;
       }
-      const p = ModelGuideSchema.safeParse(raw);
-      if (p.success) {
-        parsed = p.data;
+      const t = tolerantParse(raw, schema, sourceIds);
+      if (t.mg) {
+        parsed = t.mg;
+        cand = t.candidate;
+        if (t.dropped) log("info", "dropped invalid list items", { attempt, dropped: t.dropped });
         break;
       }
-      if (cfg.allowRetry && !repairUsed && !retryUsed && remaining() >= cfg.retryMinRemainingMs) {
+      invalidAttempts++;
+      cand = t.candidate ?? cand;
+      logInvalid(t.issues, attempt, "schema", t.dropped);
+      if (!repairUsed && canAskAgain()) {
         repairUsed = true;
         yield { type: "progress", step: "write", message: "Output did not match the schema, asking once more" };
-        prompt = synthesizePrompt({ appLabel, sources: promptSources, probes, repairError: p.error.message });
+        prompt = synthesizePrompt({ appLabel, sources: promptSources, probes, repairError: t.issues.map((i) => `${i.path || "(root)"}: ${i.message}`).join("; ") });
         continue;
       }
-      log("warn", "synthesis output invalid");
-      yield { type: "error", code: "UPSTREAM", message: "Could not produce a valid guide, try again" };
-      return;
+      break;
     }
 
     // ---------------- 7. verify and finalize ----------------
     yield { type: "progress", step: "verify", message: "Checking every quote against the fetched pages" };
-    const declared = new Set(parsed.sources.map((s) => s.id));
-    const checked = applyEvidenceRules(parsed, { sources: evSources, probes, declared });
-    const guide = finalizeGuide({ mg: checked, appName: appLabel, website, docsUrl: docsSource?.url, sources, probes, searchProvider, now: now() });
+    let guide: Guide | null = null;
+    if (parsed) {
+      const checked = applyEvidenceRules(parsed, { sources: evSources, probes, declared: new Set(sourceIds) });
+      try {
+        guide = finalizeGuide({ mg: checked, appName: appLabel, website, docsUrl: docsSource?.url, sources, probes, searchProvider, now: now() });
+      } catch (e) {
+        if (!(e instanceof z.ZodError)) throw e;
+        logInvalid(summarizeIssues(e.issues), attempt, "finalize", 0);
+        cand = checked;
+      }
+    }
+    if (!guide) {
+      yield { type: "progress", step: "verify", message: "Building a partial guide from what could be confirmed" };
+      const { mg, salvaged } = buildPartialModel(appLabel, cand, probes, evSources);
+      log("warn", "partial guide returned", { attempt, salvaged });
+      guide = finalizeGuide({ mg, appName: appLabel, website, docsUrl: docsSource?.url, sources, probes, searchProvider, now: now(), partial: { reason: PARTIAL_REASON } });
+    }
     yield { type: "result", guide };
   } catch (e) {
     if (e instanceof DeadlineError || signal.aborted) {
@@ -364,6 +395,11 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
     log("error", "pipeline failure", { err: (e as Error)?.message });
     yield { type: "error", code: "INTERNAL", message: "Something went wrong, try again" };
   }
+}
+
+/** Structured, key-free diagnostics: issue paths and messages only, never page text or model output. */
+function logInvalid(issues: Issue[], attempt: number, stage: "schema" | "finalize", dropped: number): void {
+  log("warn", "synthesis output invalid", { attempt, stage, dropped, issueCount: issues.length, issues: issues.slice(0, 10) });
 }
 
 function safeHost(u: string): string {

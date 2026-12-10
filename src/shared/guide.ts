@@ -5,6 +5,8 @@ import { allowedUrl } from "./allowed-url.js";
 export const TAGS = ["tested", "documented", "unverified"] as const;
 export type Tag = (typeof TAGS)[number];
 
+export const PARTIAL_REASON = "The model's answer did not pass validation; showing only what the agent could confirm.";
+
 export const TIER_LABELS = { 1: "Easy self-serve", 2: "Self-serve plus review", 3: "Heavily gated" } as const;
 
 const SourceRef = z.object({ sourceId: z.string().min(1).max(8), quote: z.string().min(1).max(300) });
@@ -158,6 +160,9 @@ export const GuideBaseShape = z.object({
   generation: z.object({ searchProvider: z.enum(["gemini-grounding", "none"]) }).optional(),
   disclaimer: z.string().max(600),
   checkedAt: z.string().max(40).optional(),
+  /** Set only by the live generator when the model output could not be fully validated. */
+  status: z.literal("partial").optional(),
+  statusReason: z.string().max(300).optional(),
 });
 
 export type Guide = z.infer<typeof GuideBaseShape>;

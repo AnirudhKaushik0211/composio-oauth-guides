@@ -21,6 +21,8 @@ export interface FinalizeInput {
   probes: Probe[];
   searchProvider: "gemini-grounding" | "none";
   now: Date;
+  /** Marks the guide as partial (model output failed validation) with the user-facing reason. */
+  partial?: { reason: string };
 }
 
 export function guideBytes(g: unknown): number {
@@ -87,6 +89,7 @@ export function finalizeGuide(inp: FinalizeInput): Guide {
     summary: { claims: 0, tested: 0, documented: 0, unverified: 0 },
     generation: { searchProvider: inp.searchProvider },
     disclaimer: GENERATED_DISCLAIMER,
+    ...(inp.partial ? { status: "partial" as const, statusReason: inp.partial.reason } : {}),
   };
   draft.summary = countEvidence(draft);
   let guide = GuideSchema.parse(draft);
@@ -95,12 +98,15 @@ export function finalizeGuide(inp: FinalizeInput): Guide {
 }
 
 /** The honest fallback when no page with usable text could be read. Everything is unverified. */
-export function notEnoughDocsModel(appName: string): ModelGuide {
+export function notEnoughDocsModel(
+  appName: string,
+  o: { why?: string; tierRationale?: string; headline?: string } = {},
+): ModelGuide {
   const unv = (note: string): Evidence => ({ tag: "unverified", note });
-  const why = "Not enough official documentation could be read to check this.";
+  const why = o.why ?? "Not enough official documentation could be read to check this.";
   return {
-    tier: { level: 2, rationale: "Provisional. No documentation could be read, so the difficulty tier is a placeholder, not a finding." },
-    headline: `Not enough official documentation could be read for ${appName}. Use the generic checklist below and the provider's own developer docs.`,
+    tier: { level: 2, rationale: o.tierRationale ?? "Provisional. No documentation could be read, so the difficulty tier is a placeholder, not a finding." },
+    headline: o.headline ?? `Not enough official documentation could be read for ${appName}. Use the generic checklist below and the provider's own developer docs.`,
     timeToFirstToken: { value: { minMinutes: null, maxMinutes: null, text: "Not documented by the provider" }, evidence: unv(why) },
     approvalWait: { value: { required: "unknown", minDays: null, maxDays: null, text: "Not documented by the provider" }, evidence: unv(why) },
     needOwnAppBecause: [],

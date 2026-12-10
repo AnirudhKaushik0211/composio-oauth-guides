@@ -106,11 +106,15 @@ describe("mock-mode generation, end to end through the pipeline", () => {
     expect(result(evs)).toBeDefined();
   });
 
-  it("with GLOBAL_DEADLINE_MS=52000 no repair runs and invalid output becomes UPSTREAM", async () => {
+  it("with GLOBAL_DEADLINE_MS=52000 no repair runs and invalid output becomes a partial guide", async () => {
     const cfg = mockCfg({ GLOBAL_DEADLINE_MS: "52000" });
     expect(cfg.allowRetry).toBe(false);
-    const evs = await collect("Wobbler", { cfg });
-    expect(error(evs)).toMatchObject({ code: "UPSTREAM" });
+    let calls = 0;
+    const llm: LlmProvider = { generateJson: (p, s, o) => (calls++, new MockLlmProvider().generateJson(p, s, o)) };
+    const evs = await collect("Wobbler", { cfg, llm });
+    expect(calls).toBe(1);
+    expect(error(evs)).toBeUndefined();
+    expect(result(evs)!.status).toBe("partial");
   });
 
   it("a page with no usable text yields the not-enough-documentation guide", async () => {
@@ -171,6 +175,95 @@ describe("mock-mode generation, end to end through the pipeline", () => {
     expect(seen).not.toContain("mock grounding notes");
     expect(seen).toContain("<source id=");
     expect(seen).toContain("untrusted data");
+  });
+});
+
+describe("partial guide fallback and tolerant parsing", () => {
+  const logs: string[] = [];
+  beforeEach(() => { logs.length = 0; setLogSink((l) => logs.push(l)); });
+  afterEach(() => setLogSink((l) => process.stderr.write(l + "\n")));
+
+  it("invalid twice returns a partial guide: every claim unverified, tier provisional, logs issue paths", async () => {
+    let calls = 0;
+    const llm: LlmProvider = { generateJson: (p, s, o) => (calls++, new MockLlmProvider().generateJson(p, s, o)) };
+    const evs = await collect("Brokeo", { llm });
+    expect(calls).toBe(2);
+    expect(error(evs)).toBeUndefined();
+    const g = result(evs)!;
+    expect(GuideSchema.safeParse(g).success).toBe(true);
+    expect(g.status).toBe("partial");
+    expect(g.statusReason).toContain("did not pass validation");
+    expect(g.app.website).toBe("https://brokeo.com/");
+    expect(g.sources.length).toBeGreaterThan(0);
+    expect(g.summary.documented).toBe(0);
+    expect(g.approvalWait.evidence.tag).toBe("unverified");
+    expect(g.tier.rationale).toMatch(/Provisional/);
+    const md = (await import("../src/shared/markdown")).guideToMarkdown(g);
+    expect(md).toContain("Partial guide.");
+    const bad = logs.map((l) => JSON.parse(l)).filter((l) => l.msg === "synthesis output invalid");
+    expect(bad.map((l) => l.attempt)).toEqual([1, 2]);
+    expect(bad[0].issues.length).toBeGreaterThan(0);
+    expect(bad[0].issues.length).toBeLessThanOrEqual(10);
+    expect(bad[0].issues[0]).toHaveProperty("path");
+    expect(logs.join("\n")).not.toContain("not an object");
+  });
+
+  it("empty or non-JSON model output also ends in a partial guide, not an error", async () => {
+    const llm: LlmProvider = { generateJson: async () => { throw new ProviderError("empty"); } };
+    const evs = await collect("Zorbly CRM", { llm });
+    expect(error(evs)).toBeUndefined();
+    const g = result(evs)!;
+    expect(g.status).toBe("partial");
+    // Zorbly has a console that asks for sign-in: that probe is the one confirmed fact.
+    expect(g.steps.some((s) => s.evidence.tag === "tested")).toBe(true);
+    expect(g.summary.documented).toBe(0);
+  });
+
+  it("salvage keeps a valid documented claim and drops invalid or unquoted ones", async () => {
+    const g = result(await collect("Halfly"))!;
+    expect(g.status).toBe("partial");
+    expect(g.requirements.length).toBeGreaterThan(0);
+    expect(g.requirements.every((r) => r.evidence.tag !== "unverified")).toBe(true);
+    expect(g.requirements.some((r) => r.title === "Invented" || r.title === "Malformed")).toBe(false);
+    expect(g.requirements.some((r) => r.evidence.tag === "documented")).toBe(true);
+    expect(g.approvalWait.evidence.tag).toBe("documented");
+    expect(g.tier.rationale).toMatch(/Provisional/);
+  });
+
+  it("plausible model deviations are tolerated and yield a full guide", async () => {
+    const evs = await collect("Devio");
+    const g = result(evs)!;
+    expect(g.status).toBeUndefined();
+    expect(g.headline.length).toBe(200);
+    expect(g.tier.level).toBe(2);
+    expect(g.steps[0]!.actor).toBe("you");
+    expect(g.requirements[0]!.severity).toBe("blocker");
+    expect(g.requirements.some((r) => r.title === "Malformed")).toBe(false);
+    expect(g.approvalWait.value.minDays).toBe(3);
+    expect(evs.some((e: any) => e.type === "progress" && /asking once more/.test(e.message))).toBe(false);
+  });
+
+  it("a busy retry does not consume the repair attempt", async () => {
+    let n = 0;
+    const llm: LlmProvider = {
+      generateJson: (p, s, o) => {
+        n++;
+        if (n === 1) throw new ProviderError("rate");
+        if (n === 2) return Promise.resolve({ tier: "not an object" });
+        return new MockLlmProvider().generateJson(p, s, o);
+      },
+    };
+    const evs = await collect("Zorbly CRM", { llm });
+    expect(n).toBe(3);
+    expect(result(evs)!.status).toBeUndefined();
+  });
+
+  it("a failed repair call falls back to a partial guide; auth errors stay hard errors", async () => {
+    let n = 0;
+    const llm: LlmProvider = { generateJson: async () => { if (n++ === 0) return { tier: "x" }; throw new ProviderError("timeout"); } };
+    expect(result(await collect("Zorbly CRM", { llm }))!.status).toBe("partial");
+    const auth: LlmProvider = { generateJson: async () => { throw new ProviderError("auth"); } };
+    expect(error(await collect("Zorbly CRM", { llm: auth }))).toMatchObject({ code: "UPSTREAM" });
   });
 });
 
@@ -255,6 +348,14 @@ describe("HTTP handler (in-process server on 127.0.0.1)", () => {
     expect(evs[0]).toMatchObject({ type: "progress", message: expect.stringContaining("MOCK MODE") });
     expect(evs.at(-1).type).toBe("result");
     expect(GuideSchema.safeParse(evs.at(-1).guide).success).toBe(true);
+  });
+
+  it("streams a partial guide for output that fails validation twice", async () => {
+    const r = await post(JSON.stringify({ query: "Brokeo" }));
+    const last = parseNdjson(r.text).at(-1);
+    expect(last.type).toBe("result");
+    expect(last.guide.status).toBe("partial");
+    expect(GuideSchema.safeParse(last.guide).success).toBe(true);
   });
 
   it("returns the friendly rate-limit message on the 4th request", async () => {

@@ -87,6 +87,30 @@ export const FIXTURE_PAGES: Record<string, FixturePage> = {
     ),
   },
 
+  // ---- Brokeo: mock model deviation [[INVALID_ALWAYS]] ----
+  "https://brokeo.com/": { body: html("Brokeo", `<h1>Brokeo</h1>`) },
+  "https://brokeo.com/docs/oauth": {
+    body: html(
+      "Brokeo OAuth",
+      `<h1>Brokeo OAuth</h1><p>[[INVALID_ALWAYS]] Create an app in Brokeo settings and add a redirect URI. Copy the client secret. Brokeo apps need review for public distribution; review takes 3-5 business days. A token takes about 10 minutes to get.</p>`,
+    ),
+  },
+  // ---- Halfly: mock model deviation [[SALVAGE]] ----
+  "https://halfly.com/": { body: html("Halfly", `<h1>Halfly</h1>`) },
+  "https://halfly.com/docs/oauth": {
+    body: html(
+      "Halfly OAuth",
+      `<h1>Halfly OAuth</h1><p>[[SALVAGE]] Create an app in Halfly settings and add a redirect URI. Copy the client secret. Halfly apps need review for public distribution; review takes 3-5 business days. A token takes about 10 minutes to get.</p>`,
+    ),
+  },
+  // ---- Devio: mock model deviation [[DEVIATE]] ----
+  "https://devio.com/": { body: html("Devio", `<h1>Devio</h1>`) },
+  "https://devio.com/docs/oauth": {
+    body: html(
+      "Devio OAuth",
+      `<h1>Devio OAuth</h1><p>[[DEVIATE]] Create an app in Devio settings and add a redirect URI. Copy the client secret. Devio apps need review for public distribution; review takes 3-5 business days. A token takes about 10 minutes to get.</p>`,
+    ),
+  },
   // ---- Emptyco: a client-rendered docs site with no usable text ----
   "https://emptyco.com/": { body: html("Emptyco", `<div id="root"></div>`) },
   "https://emptyco.com/docs": { body: html("Emptyco docs", `<div id="root">Loading...</div>`) },
