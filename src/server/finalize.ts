@@ -1,6 +1,10 @@
 import { allowedUrl } from "../shared/allowed-url.js";
+import { cleanProbes, cleanSources, clampModelEvidence, truncateText, urlWithin } from "./clamp.js";
+import { healDraft } from "./heal.js";
+import { log } from "./logger.js";
+import { summarizeIssues } from "./tolerant.js";
 import {
-  countEvidence, evidenceList, GuideSchema, MAX_GUIDE_BYTES, TIER_LABELS,
+  countEvidence, evidenceList, GuideSchema, MAX_GUIDE_BYTES, PARTIAL_REASON, TIER_LABELS,
   type Evidence, type Guide, type ModelGuide, type Probe, type Source,
 } from "../shared/guide.js";
 
@@ -52,15 +56,22 @@ export function trimToCap(g: Guide): Guide {
   return t;
 }
 
-export function finalizeGuide(inp: FinalizeInput): Guide {
-  const { mg } = inp;
-  const ctx = { sources: inp.sources, app: { website: inp.website } };
+function buildDraft(inp: FinalizeInput) {
+  const mg = structuredClone(inp.mg);
+  const appName = truncateText(inp.appName.trim(), 100) || "this app";
+  const sources = cleanSources(inp.sources);
+  const probes = cleanProbes(inp.probes);
+  const website = urlWithin(inp.website, 300);
+  const ctx = { sources, app: { website } };
+  const docs = urlWithin(inp.docsUrl, 500);
+  const docsUrl = docs && allowedUrl(docs, ctx) ? docs : undefined;
+  clampModelEvidence(mg, new Set(sources.map((s) => s.id)), new Set(probes.map((p) => p.id)));
 
   const ifBlocked = mg.ifBlocked.map((b) => {
     const { link, ...rest } = b;
-    return link && allowedUrl(link, ctx) ? { ...rest, link } : rest;
+    return link && urlWithin(link, 500) && allowedUrl(link, ctx) ? { ...rest, link } : rest;
   });
-  const approvalWait = structuredClone(mg.approvalWait);
+  const approvalWait = mg.approvalWait;
   if (
     (approvalWait.value.required === "yes" || approvalWait.value.required === "for-public-distribution") &&
     approvalWait.value.minDays === null && approvalWait.value.maxDays === null && approvalWait.evidence.tag !== "unverified"
@@ -72,31 +83,93 @@ export function finalizeGuide(inp: FinalizeInput): Guide {
     schemaVersion: 1 as const,
     kind: "generated" as const,
     slug: "generated",
-    app: { name: inp.appName, ...(inp.website ? { website: inp.website } : {}), ...(inp.docsUrl ? { docsUrl: inp.docsUrl } : {}) },
+    app: { name: appName, ...(website ? { website } : {}), ...(docsUrl ? { docsUrl } : {}) },
     generatedAt: inp.now.toISOString(),
-    tier: { level: mg.tier.level, label: TIER_LABELS[mg.tier.level], rationale: mg.tier.rationale },
-    headline: mg.headline,
+    tier: { level: mg.tier.level, label: TIER_LABELS[mg.tier.level], rationale: truncateText(mg.tier.rationale, 400) },
+    headline: truncateText(mg.headline, 200),
     timeToFirstToken: mg.timeToFirstToken,
     approvalWait,
-    needOwnAppBecause: mg.needOwnAppBecause,
-    steps: mg.steps.map((s, i) => ({ ...s, n: i + 1 })),
-    requirements: mg.requirements,
-    agentSplit: mg.agentSplit,
-    ifBlocked,
+    needOwnAppBecause: mg.needOwnAppBecause.slice(0, 6),
+    steps: mg.steps.slice(0, 15).map((s, i) => ({ ...s, n: i + 1 })),
+    requirements: mg.requirements.slice(0, 20),
+    agentSplit: { agentCanDo: mg.agentSplit.agentCanDo.slice(0, 10), youMustDo: mg.agentSplit.youMustDo.slice(0, 10) },
+    ifBlocked: ifBlocked.slice(0, 8),
     composioStep: structuredClone(COMPOSIO_STEP),
-    sources: inp.sources,
-    probes: inp.probes,
+    sources,
+    probes,
     summary: { claims: 0, tested: 0, documented: 0, unverified: 0 },
     generation: { searchProvider: inp.searchProvider },
     disclaimer: GENERATED_DISCLAIMER,
-    ...(inp.partial ? { status: "partial" as const, statusReason: inp.partial.reason } : {}),
+    ...(inp.partial ? { status: "partial" as const, statusReason: truncateText(inp.partial.reason, 300) } : {}),
   };
   draft.summary = countEvidence(draft);
-  let guide = GuideSchema.parse(draft);
-  if (guideBytes(guide) > MAX_GUIDE_BYTES) guide = GuideSchema.parse(trimToCap(guide));
-  return guide;
+  return draft;
 }
 
+function capBytes(guide: Guide): Guide {
+  return guideBytes(guide) > MAX_GUIDE_BYTES ? GuideSchema.parse(trimToCap(guide)) : guide;
+}
+
+/** Strict: throws ZodError when the assembled guide does not validate. The caller decides what to do next. */
+export function finalizeGuide(inp: FinalizeInput): Guide {
+  return capBytes(GuideSchema.parse(buildDraft(inp)));
+}
+
+/**
+ * Never throws on validation. Tries the strict guide, then fixes the draft by issue path for a few
+ * rounds, then falls back to a minimal guide that holds only code-owned fields.
+ */
+export function finalizeGuideSafe(inp: FinalizeInput): Guide {
+  const draft = buildDraft(inp);
+  const first = GuideSchema.safeParse(draft);
+  if (first.success) return capBytes(first.data);
+  log("warn", "guide self-heal", { issueCount: first.error.issues.length, issues: summarizeIssues(first.error.issues) });
+  const healed = healDraft(draft, { fillerSteps: () => notEnoughDocsModel(inp.appName).steps.map((s) => structuredClone(s)) });
+  if (healed) {
+    healed.summary = countEvidence(healed);
+    return capBytes(healed);
+  }
+  log("warn", "guide self-heal failed, returning minimal guide");
+  return minimalGuide(inp);
+}
+
+/** Only code-owned fields: valid app name and website, generic checklist, fixed agentSplit, composioStep, disclaimer, sources that individually pass. */
+export function minimalGuide(inp: Pick<FinalizeInput, "appName" | "website" | "sources" | "searchProvider" | "now">): Guide {
+  const appName = truncateText(inp.appName.trim(), 100) || "this app";
+  const base = notEnoughDocsModel(appName, {
+    why: "The guide could not be fully validated, so this item could not be checked.",
+    tierRationale: "Provisional. The guide could not be fully validated, so the difficulty tier is a placeholder, not a finding.",
+    headline: truncateText(`Partial guide for ${appName}. Not everything could be validated, so this page shows a generic checklist only.`, 200),
+  });
+  const website = urlWithin(inp.website, 300);
+  const sources = cleanSources(inp.sources);
+  const draft = {
+    schemaVersion: 1 as const,
+    kind: "generated" as const,
+    slug: "generated",
+    app: { name: appName, ...(website ? { website } : {}) },
+    generatedAt: inp.now.toISOString(),
+    tier: { level: base.tier.level, label: TIER_LABELS[base.tier.level], rationale: base.tier.rationale },
+    headline: base.headline,
+    timeToFirstToken: base.timeToFirstToken,
+    approvalWait: base.approvalWait,
+    needOwnAppBecause: [],
+    steps: base.steps,
+    requirements: [],
+    agentSplit: base.agentSplit,
+    ifBlocked: [],
+    composioStep: structuredClone(COMPOSIO_STEP),
+    sources,
+    probes: [],
+    summary: { claims: 0, tested: 0, documented: 0, unverified: 0 },
+    generation: { searchProvider: inp.searchProvider },
+    disclaimer: GENERATED_DISCLAIMER,
+    status: "partial" as const,
+    statusReason: PARTIAL_REASON,
+  };
+  draft.summary = countEvidence(draft);
+  return GuideSchema.parse(draft);
+}
 /** The honest fallback when no page with usable text could be read. Everything is unverified. */
 export function notEnoughDocsModel(
   appName: string,

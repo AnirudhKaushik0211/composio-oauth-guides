@@ -2,11 +2,12 @@ import { z } from "zod";
 import type { Guide, Probe, Source } from "../shared/guide.js";
 import { ModelGuideSchema, PARTIAL_REASON } from "../shared/guide.js";
 import { buildPartialModel } from "./partial.js";
+import { truncateText } from "./clamp.js";
 import { summarizeIssues, tolerantParse, type Candidate, type Issue } from "./tolerant.js";
 import type { Config } from "./config.js";
 import { applyEvidenceRules, type EvSource } from "./evidence.js";
 import { extractFullText, extractLinks, extractTitle, keywordWindows, sha256 } from "./extract.js";
-import { finalizeGuide, notEnoughDocsModel } from "./finalize.js";
+import { finalizeGuide, finalizeGuideSafe, notEnoughDocsModel } from "./finalize.js";
 import { allowlistProviders, normalizeName, providerForHost, providerForName } from "./official-hosts.js";
 import { CONSOLE_RE, runProbes } from "./probes.js";
 import { ProviderError, type LlmProvider } from "./providers/llm.js";
@@ -260,7 +261,7 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
       if (total + text.length > TOTAL_CHARS) text = text.slice(0, Math.max(0, TOTAL_CHARS - total));
       total += text.length;
       sources.push({
-        id, url: p.url, title: (extractTitle(p.html, p.contentType) || host).slice(0, 200), fetchedAt: now().toISOString(),
+        id, url: p.url, title: truncateText(extractTitle(p.html, p.contentType) || host, 200), fetchedAt: now().toISOString(),
         excerptHash: sha256(text), host, official: cls.official, ...(cls.linkedFrom ? { linkedFrom: cls.linkedFrom } : {}),
       });
       evSources.set(id, { id, official: cls.official, text });
@@ -275,7 +276,7 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
     // No usable text: the honest fallback guide.
     if (!promptSources.some((s) => s.text.length >= USABLE_MIN_CHARS)) {
       yield { type: "progress", step: "verify", message: "Not enough documentation could be read" };
-      const guide = finalizeGuide({ mg: notEnoughDocsModel(name ?? typedHost!), appName: appLabel, website, sources, probes: [], searchProvider, now: now() });
+      const guide = finalizeGuideSafe({ mg: notEnoughDocsModel(name ?? typedHost!), appName: appLabel, website, sources, probes: [], searchProvider, now: now() });
       yield { type: "result", guide };
       return;
     }
@@ -379,7 +380,7 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
       yield { type: "progress", step: "verify", message: "Building a partial guide from what could be confirmed" };
       const { mg, salvaged } = buildPartialModel(appLabel, cand, probes, evSources);
       log("warn", "partial guide returned", { attempt, salvaged });
-      guide = finalizeGuide({ mg, appName: appLabel, website, docsUrl: docsSource?.url, sources, probes, searchProvider, now: now(), partial: { reason: PARTIAL_REASON } });
+      guide = finalizeGuideSafe({ mg, appName: appLabel, website, docsUrl: docsSource?.url, sources, probes, searchProvider, now: now(), partial: { reason: PARTIAL_REASON } });
     }
     yield { type: "result", guide };
   } catch (e) {
@@ -388,7 +389,7 @@ export async function* runPipeline(q: ParsedQuery, deps: PipelineDeps): AsyncGen
       return;
     }
     if (e instanceof z.ZodError) {
-      log("warn", "final guide failed validation");
+      log("warn", "final guide failed validation", { issueCount: e.issues.length, issues: summarizeIssues(e.issues) });
       yield { type: "error", code: "UPSTREAM", message: "Could not produce a valid guide, try again" };
       return;
     }
